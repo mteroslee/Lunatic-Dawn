@@ -1,0 +1,2289 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>俠客遊：卡拉蒙之書 (Lunatic Dawn: Book of Kalamon)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #14110f;
+      --panel-bg: #1e1916;
+      --panel-border: #4a3a2a;
+      --parchment: #e8dcc4;
+      --gold: #d4a64a;
+      --gold-dim: #9c7a33;
+      --crimson: #b83b3b;
+      --emerald: #3a8f63;
+      --sapphire: #3d75a8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', 'Noto Serif TC', sans-serif;
+      background-color: var(--bg-deep);
+      background-image: radial-gradient(circle at 20% 10%, rgba(212, 166, 74, 0.08), transparent 42%),
+                        radial-gradient(circle at 80% 90%, rgba(184, 59, 59, 0.06), transparent 42%);
+      color: var(--parchment);
+      min-height: 100vh;
+    }
+
+    .serif-title {
+      font-family: 'Noto Serif TC', serif;
+      letter-spacing: 0.05em;
+    }
+
+    .fantasy-panel {
+      background: linear-gradient(180deg, rgba(35, 29, 24, 0.96), rgba(24, 20, 16, 0.98));
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(212, 166, 74, 0.15);
+    }
+
+    .fantasy-btn {
+      background: linear-gradient(180deg, #3c2f24, #281f17);
+      border: 1px solid #6b5338;
+      color: #f3e6cc;
+      transition: all 0.15s ease;
+    }
+    .fantasy-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, #524030, #382b20);
+      border-color: var(--gold);
+      color: #fff5df;
+      transform: translateY(-1px);
+    }
+    .fantasy-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .fantasy-btn-gold {
+      background: linear-gradient(180deg, #b88a32, #85601d);
+      border: 1px solid #e6c26e;
+      color: #16110c;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .fantasy-btn-gold:hover:not(:disabled) {
+      background: linear-gradient(180deg, #cfa042, #997125);
+      color: #0e0b08;
+      transform: translateY(-1px);
+    }
+
+    .tab-active {
+      background: linear-gradient(180deg, #59432d, #3a2b1d);
+      border-color: var(--gold) !important;
+      color: #ffe3a3 !important;
+    }
+
+    .action-active {
+      background: linear-gradient(180deg, #2b4c6b, #1d3347) !important;
+      border-color: #6bb5ff !important;
+      color: #e6f3ff !important;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #14100d; }
+    ::-webkit-scrollbar-thumb { background: #4a3a2a; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #70583f; }
+
+    #world-canvas, #battle-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* ===== 1990s PC RPG pixel-art reskin (presentation only) ===== */
+    :root{--bg-deep:#101820;--panel-bg:#241a12;--panel-border:#8a6a3b;--parchment:#f0dfb8;--gold:#e8b84b}
+    body{font-family:"Courier New","Noto Serif TC",monospace;letter-spacing:.03em;background-color:#101820;
+      background-image:repeating-conic-gradient(#14202c 0% 25%,#101a24 0% 50%);background-size:16px 16px}
+    .serif-title{font-family:"Noto Serif TC",serif;letter-spacing:.14em;text-shadow:2px 2px 0 #000}
+    .fantasy-panel{background:linear-gradient(180deg,#2e2115,#1d140d);border:3px solid #6e5228;outline:2px solid #120d08;
+      box-shadow:inset 0 0 0 2px #a37c3f,inset 0 0 0 5px #241a10,4px 4px 0 rgba(0,0,0,.55)}
+    .fantasy-btn,.fantasy-btn-gold{border:2px solid #0f0b07;box-shadow:inset 0 0 0 2px rgba(255,225,160,.35),inset -3px -3px 0 rgba(0,0,0,.35),2px 2px 0 #000}
+    .fantasy-btn{background:#3d2c1a;color:#f5e3b5}.fantasy-btn:hover:not(:disabled){background:#5a4023;transform:none}
+    .fantasy-btn-gold{background:#c9972f;color:#1c1206}.fantasy-btn-gold:hover:not(:disabled){background:#e0aa38;transform:none}
+    .tab-active{background:#6b4a1f!important;border-color:#e8b84b!important;color:#ffe9a8!important}
+    .action-active{background:#244d73!important;border-color:#7fc4ff!important;color:#eaf6ff!important}
+    [class*="rounded"]{border-radius:2px!important}
+    canvas{image-rendering:pixelated;image-rendering:crisp-edges}
+    #map-container,#battle-container{border:3px solid #6e5228!important;box-shadow:inset 0 0 0 2px #120d08}
+    ::-webkit-scrollbar-thumb{border-radius:0;background:#8a6a3b}
+  </style>
+</head>
+<body class="flex flex-col min-h-screen p-2 sm:p-3 gap-3">
+
+  <!-- 頂部標題與系統列 -->
+  <header class="fantasy-panel rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-700 to-stone-900 border border-amber-400/50 flex items-center justify-center text-xl shadow-md">
+        📖
+      </div>
+      <div>
+        <h1 class="serif-title text-lg sm:text-xl font-bold text-amber-300 leading-tight">
+          俠客遊：卡拉蒙之書
+        </h1>
+        <div class="text-xs text-stone-400 flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5">
+          <span id="ui-date">第 1 年 春 1 日</span>
+          <span>世界種子：<code id="ui-seed" class="text-amber-400/90 font-mono">-</code></span>
+          <span id="ui-generation" class="text-emerald-400">第 1 代冒險者</span>
+          <span id="ui-mode-badge" class="px-2 py-0.2 rounded bg-amber-900/60 text-amber-200 border border-amber-500/40">大陸探索中</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="btn-quick-battle" class="fantasy-btn rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium border-rose-700/70 text-rose-200">
+        ⚔️ 進入戰鬥地圖
+      </button>
+      <button id="btn-new-world" class="fantasy-btn rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium flex items-center gap-1.5">
+        🗺️ 重生地圖
+      </button>
+      <button id="btn-open-save" class="fantasy-btn-gold rounded-lg px-3 py-1.5 text-xs sm:text-sm flex items-center gap-1.5">
+        💾 存檔 / 讀檔
+      </button>
+      <button id="btn-export-json" class="fantasy-btn rounded-lg px-3 py-1.5 text-xs sm:text-sm">
+        ⬇️ 匯出
+      </button>
+      <label class="fantasy-btn rounded-lg px-3 py-1.5 text-xs sm:text-sm cursor-pointer">
+        ⬆️ 匯入
+        <input id="input-import-json" type="file" accept=".json" class="hidden" />
+      </label>
+    </div>
+  </header>
+
+  <!-- 主要遊戲區域 -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-0">
+
+    <!-- 左側主視野：大陸地圖 / 戰術戰鬥地圖 切換 -->
+    <section class="lg:col-span-7 flex flex-col gap-3 min-h-[460px]">
+
+      <!-- 視窗 A：隨機生成世界地圖 -->
+      <div id="view-world" class="fantasy-panel rounded-xl p-2 flex flex-col flex-1 relative overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between px-2 pb-2 text-xs text-stone-300 border-b border-stone-700/60 mb-2 gap-2">
+          <span class="font-semibold text-amber-200/90">🌍 卡拉蒙大陸輿圖（點擊亮起的相鄰節點移動）</span>
+          <div class="flex items-center gap-3">
+            <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span> 當前位置</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span> 可移動城鎮</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500"></span> 遺跡/迷宮</span>
+          </div>
+        </div>
+        <div id="map-container" class="relative flex-1 w-full min-h-[360px] rounded-lg overflow-hidden border border-amber-900/50 bg-[#1a1612]">
+          <canvas id="world-canvas"></canvas>
+          <div id="map-tooltip" class="hidden pointer-events-none absolute z-10 bg-stone-950/95 border border-amber-500/60 rounded-lg px-3 py-2 text-xs shadow-xl max-w-[230px]">
+            <div id="tt-name" class="font-bold text-amber-300 mb-0.5"></div>
+            <div id="tt-info" class="text-stone-300 space-y-0.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 視窗 B：網格化戰術戰鬥地圖 (Tactical Battle Map) -->
+      <div id="view-battle" class="hidden fantasy-panel rounded-xl p-2.5 flex flex-col flex-1 relative overflow-hidden border-rose-700/60">
+        <div class="flex flex-wrap items-center justify-between px-1 pb-2 text-xs border-b border-stone-700/70 mb-2 gap-2">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-rose-300 text-sm">⚔️ 戰術戰鬥地圖</span>
+            <span id="battle-turn-badge" class="px-2 py-0.5 rounded bg-sky-900/70 border border-sky-400/50 text-sky-200 font-semibold">玩家回合</span>
+            <span id="battle-terrain-name" class="text-stone-400">荒野遺跡</span>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] text-stone-300">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 inline-block bg-sky-500/70 border border-sky-300 rounded-sm"></span>移動</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 inline-block bg-rose-500/70 border border-rose-300 rounded-sm"></span>攻擊</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 inline-block bg-emerald-500/60 border border-emerald-300 rounded-sm"></span>森林(+防)</span>
+          </div>
+        </div>
+
+        <div id="battle-container" class="relative flex-1 w-full min-h-[340px] rounded-lg overflow-hidden border border-stone-700 bg-[#1a1814]">
+          <canvas id="battle-canvas"></canvas>
+          <!-- 戰鬥結算覆蓋層 -->
+          <div id="battle-result-overlay" class="hidden absolute inset-0 bg-black/80 flex items-center justify-center p-4 z-20">
+            <div class="fantasy-panel rounded-xl p-5 max-w-sm w-full text-center space-y-3 border-amber-500/70">
+              <h3 id="br-title" class="serif-title text-xl font-bold text-amber-300">戰鬥勝利！</h3>
+              <div id="br-details" class="text-xs text-stone-200 space-y-1 bg-stone-950/70 p-3 rounded-lg border border-stone-700"></div>
+              <button id="btn-battle-confirm" class="fantasy-btn-gold rounded-lg px-5 py-2 text-sm w-full">確認並返回大陸</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 戰鬥操作列 -->
+        <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5">
+            <button id="bt-btn-move" class="fantasy-btn action-active rounded-lg px-2.5 py-1.5 text-xs font-semibold">👣 移動 (<span id="bt-ap-left">3</span>)</button>
+            <button id="bt-btn-attack" class="fantasy-btn rounded-lg px-2.5 py-1.5 text-xs font-semibold">🗡️ 普通攻擊</button>
+            <button id="bt-btn-skill-slash" class="fantasy-btn rounded-lg px-2.5 py-1.5 text-xs font-semibold">✨ 強力斬擊(8MP)</button>
+            <button id="bt-btn-skill-spin" class="fantasy-btn rounded-lg px-2.5 py-1.5 text-xs font-semibold">🌀 旋風斬(12MP)</button>
+            <button id="bt-btn-skill-heal" class="fantasy-btn rounded-lg px-2.5 py-1.5 text-xs font-semibold">💚 治療術(10MP)</button>
+            <button id="bt-btn-potion" class="fantasy-btn rounded-lg px-2.5 py-1.5 text-xs font-semibold">🧪 藥水(<span id="bt-potions">2</span>)</button>
+          </div>
+          <div class="flex gap-1.5">
+            <button id="bt-btn-endturn" class="fantasy-btn-gold rounded-lg px-3 py-1.5 text-xs">⏭️ 待機結束回合</button>
+            <button id="bt-btn-flee" class="fantasy-btn rounded-lg px-2.5 py-1.5 text-xs text-stone-300">🏃 撤退</button>
+          </div>
+        </div>
+        <div id="battle-hint" class="text-[11px] text-amber-200/90 mt-1.5 px-1">提示：點擊藍色高亮格子移動，或點擊紅色格子攻擊敵人。</div>
+      </div>
+
+      <!-- 當前所在城鎮／節點摘要列 -->
+      <div class="fantasy-panel rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="ui-loc-icon" class="text-lg">🏰</span>
+            <h2 id="ui-loc-name" class="serif-title text-base sm:text-lg font-bold text-amber-200">-</h2>
+            <span id="ui-loc-type" class="text-xs px-2 py-0.5 rounded-full bg-amber-900/50 border border-amber-500/40 text-amber-200">-</span>
+          </div>
+          <p id="ui-loc-desc" class="text-xs text-stone-300 mt-1">-</p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <div class="bg-stone-900/80 border border-stone-700 rounded-lg px-2.5 py-1.5">
+            <span class="text-stone-400">治安：</span><span id="ui-loc-security" class="font-semibold text-emerald-300">-</span>
+          </div>
+          <div class="bg-stone-900/80 border border-stone-700 rounded-lg px-2.5 py-1.5">
+            <span class="text-stone-400">物價：</span><span id="ui-loc-price" class="font-semibold text-amber-300">-</span>
+          </div>
+          <div class="bg-stone-900/80 border border-stone-700 rounded-lg px-2.5 py-1.5">
+            <span class="text-stone-400">特產：</span><span id="ui-loc-specialty" class="font-semibold text-sky-300">-</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右側：角色狀態（含即時紙娃娃頭像）+ 設施與角色外型分頁 -->
+    <section class="lg:col-span-5 flex flex-col gap-3">
+
+      <!-- 角色狀態卡 -->
+      <div class="fantasy-panel rounded-xl p-3.5">
+        <div class="flex items-center gap-3 mb-2.5">
+          <!-- 即時同步的角色紙娃娃小頭像 -->
+          <div class="w-16 h-16 rounded-xl bg-gradient-to-b from-stone-800 to-stone-950 border border-amber-500/60 flex items-center justify-center overflow-hidden shrink-0 shadow-inner">
+            <canvas id="portrait-canvas" width="96" height="96" class="w-full h-full"></canvas>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 truncate">
+                <span id="ui-hero-name" class="serif-title text-base font-bold text-amber-300 truncate">阿爾文</span>
+                <span class="text-xs text-stone-400 shrink-0">(<span id="ui-hero-age">18</span>歲)</span>
+              </div>
+              <div class="text-sm font-bold text-amber-300 shrink-0">🪙 <span id="ui-hero-gold">300</span>G</div>
+            </div>
+            <div class="text-xs text-stone-400 mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+              <span>Lv.<strong id="ui-hero-lv" class="text-amber-200">1</strong></span>
+              <span>名聲:<strong id="ui-hero-fame" class="text-emerald-300">0</strong></span>
+              <span>糧食:<strong id="ui-hero-food" class="text-lime-300">15</strong>天</span>
+              <span>武器:<strong id="ui-hero-weapon" class="text-sky-200">單手劍</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- HP / MP 進度條 -->
+        <div class="grid grid-cols-2 gap-2 mb-2.5">
+          <div>
+            <div class="flex justify-between text-[11px] mb-0.5">
+              <span class="text-rose-300 font-medium">生命 HP</span>
+              <span id="ui-hp-text">110 / 110</span>
+            </div>
+            <div class="h-2.5 bg-stone-900 rounded-full overflow-hidden border border-stone-700">
+              <div id="ui-hp-bar" class="h-full bg-gradient-to-r from-rose-700 to-rose-400 transition-all duration-300" style="width: 100%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] mb-0.5">
+              <span class="text-sky-300 font-medium">魔力 MP</span>
+              <span id="ui-mp-text">45 / 45</span>
+            </div>
+            <div class="h-2.5 bg-stone-900 rounded-full overflow-hidden border border-stone-700">
+              <div id="ui-mp-bar" class="h-full bg-gradient-to-r from-sky-700 to-sky-400 transition-all duration-300" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 五維屬性 -->
+        <div class="grid grid-cols-5 gap-1.5 text-center text-xs">
+          <div class="bg-stone-900/80 border border-stone-700/80 rounded-lg py-1">
+            <div class="text-stone-400 text-[10px]">力量</div>
+            <div id="ui-stat-str" class="font-bold text-amber-200">12</div>
+          </div>
+          <div class="bg-stone-900/80 border border-stone-700/80 rounded-lg py-1">
+            <div class="text-stone-400 text-[10px]">敏捷</div>
+            <div id="ui-stat-agi" class="font-bold text-amber-200">11</div>
+          </div>
+          <div class="bg-stone-900/80 border border-stone-700/80 rounded-lg py-1">
+            <div class="text-stone-400 text-[10px]">體質</div>
+            <div id="ui-stat-vit" class="font-bold text-amber-200">12</div>
+          </div>
+          <div class="bg-stone-900/80 border border-stone-700/80 rounded-lg py-1">
+            <div class="text-stone-400 text-[10px]">智力</div>
+            <div id="ui-stat-int" class="font-bold text-amber-200">10</div>
+          </div>
+          <div class="bg-stone-900/80 border border-stone-700/80 rounded-lg py-1">
+            <div class="text-stone-400 text-[10px]">魅力</div>
+            <div id="ui-stat-cha" class="font-bold text-amber-200">10</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 設施與角色外型分頁面板 -->
+      <div class="fantasy-panel rounded-xl flex flex-col flex-1 min-h-[340px] overflow-hidden">
+        <div class="grid grid-cols-6 border-b border-stone-700/80 bg-stone-950/60 p-1 gap-1 text-[11px] sm:text-xs">
+          <button data-tab="tavern" class="tab-btn tab-active rounded-lg py-1.5 border border-transparent text-stone-300 font-medium">🍺酒館</button>
+          <button data-tab="market" class="tab-btn rounded-lg py-1.5 border border-transparent text-stone-300 font-medium">⚖️商店</button>
+          <button data-tab="inn" class="tab-btn rounded-lg py-1.5 border border-transparent text-stone-300 font-medium">🛏️旅店</button>
+          <button data-tab="quests" class="tab-btn rounded-lg py-1.5 border border-transparent text-stone-300 font-medium">📜任務</button>
+          <button data-tab="appearance" class="tab-btn rounded-lg py-1.5 border border-transparent text-stone-300 font-medium">🎨外型</button>
+          <button data-tab="book" class="tab-btn rounded-lg py-1.5 border border-transparent text-stone-300 font-medium">📖編年</button>
+        </div>
+
+        <div id="tab-content" class="p-3 overflow-y-auto flex-1 max-h-[400px]">
+          <!-- 由 JS 動態渲染 -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部冒險日誌 -->
+  <footer class="fantasy-panel rounded-xl p-3">
+    <div class="flex items-center justify-between mb-1.5">
+      <h3 class="text-xs font-bold text-amber-300/90 flex items-center gap-1.5">🪶 冒險日誌</h3>
+      <span class="text-[11px] text-stone-400">最新紀錄顯示於上方</span>
+    </div>
+    <div id="ui-log" class="h-20 overflow-y-auto text-xs space-y-1 pr-1 font-mono">
+    </div>
+  </footer>
+
+  <!-- 存檔 / 讀檔 Modal -->
+  <div id="modal-save" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="fantasy-panel rounded-xl w-full max-w-lg p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="serif-title text-lg font-bold text-amber-300">💾 存檔與讀檔（LocalStorage）</h2>
+        <button id="btn-close-save" class="text-stone-400 hover:text-amber-200 text-xl leading-none">&times;</button>
+      </div>
+      <div id="save-slots-list" class="space-y-2.5 mb-4"></div>
+      <div class="text-xs text-stone-400 border-t border-stone-700 pt-2.5">
+        提示：角色紙娃娃外型、世界種子、進度與編年史都會完整保存在存檔與匯出的 JSON 中。
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-stone-950/95 border border-amber-400/70 text-amber-200 text-xs sm:text-sm px-4 py-2 rounded-full shadow-2xl"></div>
+
+  <script>
+    // =========================================================
+    // 1. 種子化偽隨機數產生器 (Mulberry32)
+    // =========================================================
+    function createRNG(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function pick(rngFn, arr) {
+      return arr[Math.floor(rngFn() * arr.length)];
+    }
+
+    // =========================================================
+    // 2. 靜態遊戲資料池
+    // =========================================================
+    const NAME_PREFIX = ['阿爾', '格蘭', '賽勒', '艾瑞', '莫爾', '奧拉', '諾瓦', '卡拉', '維恩', '雷奧', '瑟林', '塔倫'];
+    const NAME_SUFFIX = ['堡', '港', '鎮', '谷', '淵', '村', '都', '哨', '城', '森', '丘', '陵'];
+    const RUIN_PREFIX = ['沉沒的', '遺忘的', '黑曜', '蒼穹', '星隕', '古代', '禁忌', '翡翠'];
+    const RUIN_SUFFIX = ['聖殿', '地牢', '高塔', '祭壇', '墓穴', '迷宮', '遺跡'];
+
+    const SPECIALTIES = [
+      { id: 'grain', name: '金麥', basePrice: 18, icon: '🌾' },
+      { id: 'ore', name: '精鐵礦', basePrice: 45, icon: '⛏️' },
+      { id: 'herb', name: '月光草', basePrice: 36, icon: '🌿' },
+      { id: 'silk', name: '星紋絲', basePrice: 75, icon: '🧵' },
+      { id: 'wine', name: '矮人烈酒', basePrice: 52, icon: '🍷' },
+      { id: 'gem', name: '魔導晶', basePrice: 110, icon: '💎' }
+    ];
+
+    const WEAPONS = [
+      { id: 'sword', name: '精鋼長劍', atk: 9, range: 1, price: 80 },
+      { id: 'axe', name: '雙手戰斧', atk: 16, range: 1, price: 240 },
+      { id: 'spear', name: '長槍', atk: 12, range: 2, price: 260 },
+      { id: 'bow', name: '精靈長弓', atk: 11, range: 3, price: 280 },
+      { id: 'staff', name: '秘銀法杖', atk: 12, range: 2, price: 300 }
+    ];
+
+    const BODY_TYPES = [
+      { id: 'male', name: '精壯男' },
+      { id: 'female', name: '修長女' },
+      { id: 'heavy', name: '重裝戰士' }
+    ];
+
+    const OUTFIT_STYLES = [
+      { id: 'knight', name: '騎士板甲', primary: '#9aa4b2', dark: '#545e6b', trim: '#e2b857' },
+      { id: 'ranger', name: '遊俠皮甲', primary: '#6e4b30', dark: '#3e2919', trim: '#4e7d4a' },
+      { id: 'mage', name: '法師長袍', primary: '#364680', dark: '#1e274a', trim: '#e5c165' },
+      { id: 'adventurer', name: '冒險者輕裝', primary: '#496352', dark: '#2b3b30', trim: '#d4a64a' }
+    ];
+
+    const HAIR_STYLES = [
+      { id: 'short', name: '短碎髮' },
+      { id: 'ponytail', name: '長馬尾' },
+      { id: 'center_long', name: '中分長髮' },
+      { id: 'side_wave', name: '側分波浪' },
+      { id: 'samurai', name: '束髮武士' }
+    ];
+
+    const HAIR_COLORS = ['#221a14', '#5c3a21', '#c79942', '#a83c32', '#c8d6e5', '#345a8a', '#35664b'];
+    const SKIN_COLORS = ['#f7dbc0', '#e8be94', '#cfa070', '#a3714b'];
+    const EYE_COLORS = ['#2b5485', '#336e50', '#7a4928', '#8f2c3a', '#593b7a'];
+    const CLOAK_COLORS = ['#8f2d2d', '#2b5485', '#2a6341', '#613480', '#a87d28', '#2f3238'];
+
+    const MONSTER_POOL = [
+      { type: 'slime', name: '青藍史萊姆', lv: 1, hp: 36, atk: 9, move: 2, range: 1, exp: 16, gold: 35, fame: 3, color: '#42b8d4' },
+      { type: 'goblin', name: '哥布林斥候', lv: 1, hp: 42, atk: 11, move: 3, range: 1, exp: 20, gold: 45, fame: 4, color: '#6b944f' },
+      { type: 'bandit', name: '荒野強盜', lv: 2, hp: 52, atk: 13, move: 3, range: 1, exp: 26, gold: 65, fame: 6, color: '#a86b3d' },
+      { type: 'skeleton', name: '遺跡骷髏兵', lv: 3, hp: 60, atk: 15, move: 3, range: 1, exp: 34, gold: 80, fame: 8, color: '#d8d4c8' },
+      { type: 'ogre', name: '巨岩食人魔', lv: 4, hp: 92, atk: 20, move: 2, range: 1, exp: 52, gold: 130, fame: 14, color: '#7d8a5c' },
+      { type: 'darkknight', name: '黑暗騎士', lv: 5, hp: 115, atk: 24, move: 3, range: 1, exp: 75, gold: 210, fame: 22, color: '#3b3240' }
+    ];
+
+    const HERO_NAMES = ['阿爾文', '萊恩哈特', '希爾薇亞', '艾德里安', '凱恩', '羅蘭', '瑪莉亞', '賽西莉'];
+
+    // =========================================================
+    // 3. 遊戲全域狀態
+    // =========================================================
+    let state = null;
+    let activeTab = 'tavern';
+    let battle = null; // 若非 null 則處於戰術戰鬥地圖模式
+    let hoverNodeId = null;
+    let animTime = 0;
+
+    const SAVE_PREFIX = 'calamon_book_v2_slot_';
+
+    function defaultAppearance() {
+      return {
+        gender: 'male', // male / female / heavy
+        hairStyle: 'short',
+        hairColor: '#5c3a21',
+        skinColor: '#f7dbc0',
+        eyeColor: '#2b5485',
+        outfit: 'knight',
+        weapon: 'sword',
+        cloakColor: '#8f2d2d'
+      };
+    }
+
+    // =========================================================
+    // 4. 高精細 1:6 頭身比紙娃娃繪製核心函式 (Canvas 向量多層次著色)
+    //    基準高度約 144px（頭高約 24px，身體含腿約 120px，標準 1:6）
+    //    座標原點 (0, 0) 位於腰部中心，頭頂約 -84，腳底約 +60
+    // =========================================================
+    function darkenHex(hex, factor = 0.72) {
+      const h = (hex || '#666666').replace('#', '');
+      const r = Math.max(0, Math.floor(parseInt(h.substring(0, 2), 16) * factor));
+      const g = Math.max(0, Math.floor(parseInt(h.substring(2, 4), 16) * factor));
+      const b = Math.max(0, Math.floor(parseInt(h.substring(4, 6), 16) * factor));
+      return `rgb(${r},${g},${b})`;
+    }
+
+
+    // ===== Pixel-art presentation helpers (no gameplay state) =====
+    function pxHash(x,y,seed=0){let n=(x*374761393+y*668265263+seed*1442695041)>>>0;n=(n^(n>>13))*1274126177>>>0;return ((n^(n>>16))>>>0)/4294967295;}
+    function pxRect(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h));}
+    function drawPxSprite(c,rows,pal,cx,baseY,px){
+      const w=Math.max(...rows.map(r=>r.length)),h=rows.length;
+      const ox=cx-w*px/2,oy=baseY-h*px;
+      for(let y=0;y<h;y++)for(let x=0;x<rows[y].length;x++){const col=pal[rows[y][x]];if(col)pxRect(c,ox+x*px,oy+y*px,px,px,col);}
+    }
+const SPR_TOWN=[
+"..................KK........",
+".................KCCK.......",
+".................KCCK.KK....",
+"...............KKRRRRRK.....",
+".............KRRrRRrRRRK....",
+"...........KRRrRRrRRrRRRK...",
+".........KRRrRRrKYYKRRrRK...",
+".......KRRrRRrRRKYYKRRrRRK..",
+".....KRRrRRrRRrRRrrRRrRRrRK.",
+"...KRRrRRrRRrRRrRRrRRrRRrRK.",
+"..KKKKKKKKKKKKKKKKKKKKKKKKK.",
+"..KWwKWWwKWWwKWWwKWWwKWWwK..",
+"..KWwKYYKWWwKWWwKYYKWWwKWK..",
+"..KWwKYYKWWwKDDDKWWwKYYKWK..",
+"..KWwKWWwKWWwKDDDKWWwKWWwK..",
+"..KFFKWWwKSSSKDDDKSSSKFFK...",
+"..KGGGGGGGGGGKDDDKGGGGGGK...",
+"..KKKKKKKKKKKKKKKKKKKKKKK..."];
+    const SPR_CASTLE=[
+"..KK......................KK..",
+".KFFK....................KFFK.",
+".KFFKKK................KKKFFK.",
+"..KKKBBK..............KBBKKK..",
+".KBBBBBBK....KKKK....KBBBBBBK.",
+"KBBbBBbBBK..KBBBBK..KBBbBBbBBK",
+"KWWWWWWWWK.KBBBBBBK.KWWWWWWWWK",
+"KWKWWKWWWK.KWWWWWWK.KWKWWKWWK.",
+"KWWWWWWWWKKWWKYYKWWKKWWWWWWWWK",
+"KWKYYKWWWWWWWWWWWWWWWWKYYKWWK.",
+"KWWWWWWWWWWKWWWWWWKWWWWWWWWWWK",
+"KWKWWKWWKWWKWWWWWWKWWKWWKWWKWK",
+"KWWWWWWWWWWKDDDDDDKWWWWWWWWWWK",
+"KWKWWKWWKWWKDDDDDDKWWKWWKWWKWK",
+"KWWWWWWWWWWKDDDDDDKWWWWWWWWWWK",
+"KGGGGGGGGGGKDDDDDDKGGGGGGGGGGK",
+"KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK"];
+    const SPR_RUIN=[
+".........KKKKK..............",
+"........KGGgGGK.....KK......",
+".......KGgGGGgK....KGGK.....",
+".......KGGKGGGk...KGgGGK....",
+"......KGgGGGGGk..KGGKGGK....",
+"......KGGGGVgGk..KGgGGGk....",
+".....KGgGGGGGGk.KGGGGGGk....",
+".....KGGKGGVgGk.KGKGGGGk....",
+"....KGgGGGGGGGk.KGgGGVgK....",
+"....KGGGGKGGGGk.KGGGGGGk....",
+"...KGgGGGGGGGGk.KGGKGGGk....",
+"...KGGVGGKGGGGk.KGgGGGGk....",
+"..KGgGGGGGGGGGk.KGGGGVgK....",
+"..KGGKGGVGGKGGk.KGGGGGGk....",
+".KGgGGGGGGGGGGGkKGGKGGGk....",
+".KGGGGGGDDDGGGGGGGGGGGGk....",
+"KGGgGGGGDDDDDGGgGGKGGGGgk...",
+"KKKKKKKKKKKKKKKKKKKKKKKKKK.."];
+    const SPR_TREE=[
+".....KK.....",
+"...KKGGKK...",
+"..KGGgGGG K.".replace(' ',''),
+".KGGgGGgGGK.",
+"KGGgGGGGgGGK",
+"KgGGgGGgGGG K".replace(' ',''),
+".KGGgGGgGGK.",
+"..KGGgGGGK..",
+"...KGGGGK...",
+"....KTTK....",
+"....KTTK....",
+"...KTTTTK..."];
+    const SPR_PINE=[
+".....KK.....",
+"....KGGK....",
+"...KGGgGK...",
+"...KGGGGK...",
+"..KGGgGGGK..",
+"..KGGGGGGK..",
+".KGGgGGgGGK.",
+".KGGGGGGGGK.",
+"KGGgGGGGgGGK",
+"....KTTK....",
+"....KTTK...."];
+    const SPR_MTN=[
+".........KK.........",
+"........KWWK........",
+".......KWWWwK.......",
+"......KWWWWwwK......",
+".....KLLLLDDddK.....",
+"....KLLLLLDDdddK....",
+"...KLLLLLLDDddddK...",
+"..KLLLlLLLDDdddddK..",
+".KLLLlLLLLDDddddddK.",
+"KLLLlLLLlLDDdddddddK",
+"KLLLLLLLLLDDdddddddK",
+"KKKKKKKKKKKKKKKKKKKK"];
+    function heroSpriteRows(app){
+      const longHair=(app.hairStyle==='center_long'||app.hairStyle==='side_wave');
+      return ["....HHHH....","...HHHHHH...","...HSSSS H...".replace(' ',''),"...SESSES...","....SSSS....",
+        longHair?"..HCCCCCC H..".replace(/ /g,''):"...CCCCCC...",
+        "..CCCCCCCCW.","..CCTTTCC.W.","...CCCCCC...","...DD..DD...","...DD..DD...","..KKK..KKK.."];
+    }
+    function drawPixelHero(c,cx,baseY,px,app,bob=0){
+      const outfit=OUTFIT_STYLES.find(o=>o.id===app.outfit)||OUTFIT_STYLES[0];
+      pxRect(c,cx-7*px,baseY-px,14*px,px,'rgba(0,0,0,.35)');
+      drawPxSprite(c,heroSpriteRows(app),{H:app.hairColor||'#5c3a21',S:app.skinColor||'#f7dbc0',E:'#181008',
+        C:outfit.primary,T:outfit.trim,D:'#2b2118',K:'#120d08',W:'#dfe8f2'},cx,baseY-bob,px);
+    }
+    const SPR_ENEMY={
+      slime:["....KKKK....","..KKBBBBKK..",".KBBBBBBBBK.","KBBKBBBBKBBK","KBBBBBBBBBBK",".KKKKKKKKKK."],
+      goblin:[".K........K.",".KK..KK..KK.","..KGGGGGGK..","..KGKGGKGK..","...GGGGGG...","..KAAAAAAK..","..AAKAAKAA..","...D....D..."],
+      bandit:["...KKKKKK...","..KAAAAAAK..","...SSSSSS...","...SESSES...","..KAAAAAAK..","..AAKAAKAAW.","...D....D..."],
+      skeleton:["...KKKKKK...","..KWWWWWWK..","..KWKWWKWK..","...WWKKWW...","..KWWWWWWK..","..KWKWWKWKW.","...W....W..."],
+      ogre:["..KKKKKKKK..",".KGGGGGGGGK.",".KGKGGGGKGK.",".KGGKGGKGGK.","KGGGGGGGGGGK","KAAKAAAAKAAK",".DD......DD."],
+      darkknight:[".....KK.....","....KAAK....","...KAAAAK...","...KERR EK...".replace(/ /g,''),"..KAAAAAAK..",".KAAKAAKAAKW",".KAAKAAKAAKW","...D....D..."]
+    };
+    function drawPixelEnemy(c,cx,baseY,px,e,bob=0){
+      pxRect(c,cx-7*px,baseY-px,14*px,px,'rgba(0,0,0,.35)');
+      drawPxSprite(c,SPR_ENEMY[e.type]||SPR_ENEMY.goblin,
+        {K:'#120d08',B:e.color,G:e.color,A:e.color,W:'#e8e2d0',S:'#e8be94',E:'#181008',R:'#ff4040',D:'#241a12'},cx,baseY-bob,px);
+    }
+    function drawPixelatedHero(target,app,time,lowW,lowH,scale){
+      const off=document.createElement('canvas');off.width=lowW;off.height=lowH;
+      const o=off.getContext('2d');o.imageSmoothingEnabled=false;
+      // pixel sky / ground backdrop
+      for(let y=0;y<lowH;y+=4)for(let x=0;x<lowW;x+=4){
+        o.fillStyle=y<lowH*0.72?((x+y)%8?'#274b63':'#2e5875'):((x+y)%8?'#3f6b35':'#4a7a3c');
+        o.fillRect(x,y,4,4);}
+      drawHeroPaperDoll(o,lowW/2,lowH*0.62,scale,app,time,1);
+      const t=target.getContext('2d');t.imageSmoothingEnabled=false;
+      t.clearRect(0,0,target.width,target.height);
+      t.drawImage(off,0,0,target.width,target.height);
+    }
+
+    function drawHeroPaperDoll(c, x, y, scale, app, time = 0, faceDir = 1) {
+      c.save();
+      c.translate(x, y);
+      c.scale(scale * faceDir, scale);
+
+      const breathe = Math.sin(time * 2.6) * 1.1;
+      const sway = Math.sin(time * 2.1) * 2.8;
+      const outfit = OUTFIT_STYLES.find(o => o.id === app.outfit) || OUTFIT_STYLES[0];
+      const cloakColor = app.cloakColor || '#8f2d2d';
+      const cloakDark = darkenHex(cloakColor, 0.58);
+      const hairColor = app.hairColor || '#5c3a21';
+      const hairDark = darkenHex(hairColor, 0.65);
+      const skin = app.skinColor || '#f7dbc0';
+      const skinDark = darkenHex(skin, 0.84);
+
+      const isFemale = app.gender === 'female';
+      const isHeavy = app.gender === 'heavy';
+      const shoulderW = isHeavy ? 25 : isFemale ? 17 : 21;
+      const waistW = isHeavy ? 15 : isFemale ? 9.5 : 12.5;
+      const hipW = isHeavy ? 17 : isFemale ? 13.5 : 14;
+      const chestY = -44 + breathe;
+      const headY = -69 + breathe * 0.8;
+
+      // 腳底地面投影
+      c.fillStyle = 'rgba(0, 0, 0, 0.42)';
+      c.beginPath();
+      c.ellipse(0, 62, isHeavy ? 20 : 16, 5.5, 0, 0, Math.PI * 2);
+      c.fill();
+
+      // 1. 動態飄動披風 (背後層)
+      const capeGrad = c.createLinearGradient(0, chestY, -10 + sway, 58);
+      capeGrad.addColorStop(0, cloakColor);
+      capeGrad.addColorStop(0.65, cloakDark);
+      capeGrad.addColorStop(1, darkenHex(cloakColor, 0.4));
+      c.fillStyle = capeGrad;
+      c.strokeStyle = 'rgba(15, 10, 8, 0.85)';
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.moveTo(-shoulderW + 2, chestY + 2);
+      c.quadraticCurveTo(-shoulderW - 10 + sway * 0.5, 8, -28 + sway, 54);
+      c.quadraticCurveTo(-4 + sway * 0.8, 60, 20 + sway * 0.6, 50);
+      c.quadraticCurveTo(shoulderW + 4, 12, shoulderW - 2, chestY + 2);
+      c.closePath();
+      c.fill();
+      c.stroke();
+
+      // 披風內摺陰影線
+      c.strokeStyle = 'rgba(0,0,0,0.22)';
+      c.lineWidth = 1;
+      c.beginPath();
+      c.moveTo(-8, chestY + 12);
+      c.quadraticCurveTo(-14 + sway * 0.5, 18, -16 + sway * 0.8, 52);
+      c.moveTo(6, chestY + 12);
+      c.quadraticCurveTo(10 + sway * 0.4, 20, 10 + sway * 0.6, 48);
+      c.stroke();
+
+      // 2. 後層長髮 (Back Hair)
+      c.fillStyle = hairDark;
+      c.strokeStyle = '#18120e';
+      c.lineWidth = 1;
+      if (app.hairStyle === 'center_long' || app.hairStyle === 'side_wave') {
+        c.beginPath();
+        c.moveTo(-11, headY - 4);
+        c.quadraticCurveTo(-15 + sway * 0.3, headY + 16, -13 + sway * 0.6, headY + 34);
+        c.quadraticCurveTo(0, headY + 38, 13 + sway * 0.6, headY + 34);
+        c.quadraticCurveTo(15 + sway * 0.3, headY + 16, 11, headY - 4);
+        c.closePath();
+        c.fill(); c.stroke();
+      } else if (app.hairStyle === 'ponytail') {
+        c.beginPath();
+        c.moveTo(5, headY - 9);
+        c.quadraticCurveTo(22 + sway * 0.5, headY + 2, 19 + sway, headY + 28);
+        c.quadraticCurveTo(12 + sway * 0.6, headY + 16, 8, headY - 2);
+        c.closePath();
+        c.fill(); c.stroke();
+      } else if (app.hairStyle === 'samurai') {
+        c.beginPath();
+        c.ellipse(-1, headY - 14, 5.5, 5, 0, 0, Math.PI * 2);
+        c.fill(); c.stroke();
+        c.beginPath();
+        c.moveTo(-1, headY - 15);
+        c.quadraticCurveTo(11 + sway * 0.4, headY - 12, 14 + sway * 0.8, headY + 4);
+        c.lineTo(8 + sway * 0.5, headY + 2);
+        c.closePath();
+        c.fill();
+      }
+
+      // 3. 雙腿、護腿與高筒戰靴 (約 58px 高，呈現修長 1:6 比例)
+      const drawLeg = (side) => {
+        const lx = side * (hipW * 0.48);
+        // 大腿
+        c.fillStyle = outfit.id === 'mage' ? outfit.dark : '#2b2420';
+        c.strokeStyle = '#14100d';
+        c.lineWidth = 1.1;
+        c.beginPath();
+        c.moveTo(lx - 5.2, 4);
+        c.lineTo(lx + 5.2, 4);
+        c.lineTo(lx + 4.0, 30);
+        c.lineTo(lx - 4.0, 30);
+        c.closePath();
+        c.fill(); c.stroke();
+
+        // 護膝 (板甲/遊俠/冒險者)
+        if (outfit.id === 'knight' || isHeavy || outfit.id === 'ranger') {
+          const kg = c.createLinearGradient(lx - 4, 26, lx + 4, 34);
+          kg.addColorStop(0, outfit.id === 'knight' || isHeavy ? '#cfd6de' : outfit.primary);
+          kg.addColorStop(1, outfit.dark);
+          c.fillStyle = kg;
+          c.beginPath();
+          c.ellipse(lx, 30, 4.6, 5.2, 0, 0, Math.PI * 2);
+          c.fill(); c.stroke();
+        }
+
+        // 小腿戰靴 / 護脛 (Greaves & Tall Boots)
+        const bg = c.createLinearGradient(lx - 4, 30, lx + 4, 60);
+        bg.addColorStop(0, outfit.id === 'knight' || isHeavy ? '#b6c0cc' : '#4f3524');
+        bg.addColorStop(0.6, outfit.id === 'knight' || isHeavy ? '#697482' : '#2e1e14');
+        bg.addColorStop(1, '#1a120d');
+        c.fillStyle = bg;
+        c.beginPath();
+        c.moveTo(lx - 4.2, 32);
+        c.lineTo(lx + 4.2, 32);
+        c.lineTo(lx + 3.8, 55);
+        c.lineTo(lx + side * 6.5, 61);
+        c.lineTo(lx - side * 4.5, 61);
+        c.lineTo(lx - 3.8, 55);
+        c.closePath();
+        c.fill(); c.stroke();
+
+        // 金屬靴邊
+        c.strokeStyle = outfit.trim;
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.moveTo(lx - 4, 34); c.lineTo(lx + 4, 34);
+        c.stroke();
+      };
+      drawLeg(-1);
+      drawLeg(1);
+
+      // 4. 下擺戰裙 / 法師長袍下襬 (Pleated Tunic / Robe)
+      const skirtGrad = c.createLinearGradient(0, 2, 0, outfit.id === 'mage' ? 50 : 28);
+      skirtGrad.addColorStop(0, outfit.primary);
+      skirtGrad.addColorStop(1, outfit.dark);
+      c.fillStyle = skirtGrad;
+      c.strokeStyle = '#18120e';
+      c.lineWidth = 1.2;
+      if (outfit.id === 'mage') {
+        c.beginPath();
+        c.moveTo(-waistW, 0);
+        c.lineTo(-hipW - 7, 50);
+        c.lineTo(hipW + 7, 50);
+        c.lineTo(waistW, 0);
+        c.closePath();
+        c.fill(); c.stroke();
+        // 金色袍邊紋飾
+        c.strokeStyle = outfit.trim;
+        c.lineWidth = 1.6;
+        c.beginPath();
+        c.moveTo(-hipW - 5, 45); c.lineTo(hipW + 5, 45);
+        c.stroke();
+      } else {
+        c.beginPath();
+        c.moveTo(-waistW, 0);
+        c.lineTo(-hipW - 3, 24);
+        c.lineTo(-2, 18);
+        c.lineTo(0, 28);
+        c.lineTo(2, 18);
+        c.lineTo(hipW + 3, 24);
+        c.lineTo(waistW, 0);
+        c.closePath();
+        c.fill(); c.stroke();
+      }
+
+      // 5. 軀幹胸甲 / 修長腰身 (Sculpted Torso)
+      const torsoGrad = c.createLinearGradient(-shoulderW, chestY, shoulderW, 2);
+      torsoGrad.addColorStop(0, outfit.dark);
+      torsoGrad.addColorStop(0.42, outfit.primary);
+      torsoGrad.addColorStop(0.7, '#d8dee6' === outfit.primary ? '#ffffff' : outfit.primary);
+      torsoGrad.addColorStop(1, outfit.dark);
+      c.fillStyle = torsoGrad;
+      c.strokeStyle = '#18120e';
+      c.lineWidth = 1.25;
+      c.beginPath();
+      c.moveTo(-shoulderW + 2, chestY);
+      c.lineTo(shoulderW - 2, chestY);
+      c.quadraticCurveTo(waistW + 3, chestY + 24, waistW, 0);
+      c.lineTo(-waistW, 0);
+      c.quadraticCurveTo(-waistW - 3, chestY + 24, -shoulderW + 2, chestY);
+      c.closePath();
+      c.fill(); c.stroke();
+
+      // 胸甲立體高光與紋章線條
+      if (outfit.id === 'knight' || isHeavy) {
+        c.fillStyle = 'rgba(255,255,255,0.22)';
+        c.beginPath();
+        c.moveTo(-shoulderW * 0.55, chestY + 4);
+        c.lineTo(-2, chestY + 4);
+        c.lineTo(-3, chestY + 20);
+        c.lineTo(-waistW * 0.7, chestY + 14);
+        c.closePath();
+        c.fill();
+        c.strokeStyle = outfit.trim;
+        c.lineWidth = 1.4;
+        c.beginPath();
+        c.moveTo(0, chestY + 3); c.lineTo(0, -4);
+        c.stroke();
+      } else {
+        // 領口交叉綁帶/飾邊
+        c.strokeStyle = outfit.trim;
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(-5, chestY + 1); c.lineTo(0, chestY + 14); c.lineTo(5, chestY + 1);
+        c.stroke();
+      }
+
+      // 腰帶與金屬扣環 (Belt & Buckle)
+      c.fillStyle = '#332218';
+      c.strokeStyle = '#140e0a';
+      c.lineWidth = 1;
+      c.fillRect(-waistW - 1, -4, (waistW + 1) * 2, 5.5);
+      c.strokeRect(-waistW - 1, -4, (waistW + 1) * 2, 5.5);
+      c.fillStyle = outfit.trim;
+      c.fillRect(-3.8, -4.5, 7.6, 6.5);
+      c.strokeRect(-3.8, -4.5, 7.6, 6.5);
+
+      // 6. 左手手臂與護肩 (Back Arm)
+      const drawShoulder = (side) => {
+        const sx = side * (shoulderW - 1);
+        const sg = c.createRadialGradient(sx - side * 2, chestY + 2, 1, sx, chestY + 4, 9);
+        sg.addColorStop(0, outfit.id === 'knight' || isHeavy ? '#e3e8ee' : outfit.primary);
+        sg.addColorStop(1, outfit.dark);
+        c.fillStyle = sg;
+        c.strokeStyle = '#16110d';
+        c.lineWidth = 1.1;
+        c.beginPath();
+        c.ellipse(sx, chestY + 4, isHeavy ? 8.5 : 6.5, isHeavy ? 7.5 : 5.8, side * 0.25, 0, Math.PI * 2);
+        c.fill(); c.stroke();
+      };
+
+      // 左臂
+      c.fillStyle = outfit.dark;
+      c.strokeStyle = '#18120e';
+      c.lineWidth = 1.1;
+      c.beginPath();
+      c.roundRect(-shoulderW - 4, chestY + 5, 7, 29, 3);
+      c.fill(); c.stroke();
+      // 左手拳/手套
+      c.fillStyle = '#3b2c22';
+      c.beginPath(); c.arc(-shoulderW - 0.5, chestY + 35, 3.6, 0, Math.PI * 2); c.fill(); c.stroke();
+      drawShoulder(-1);
+
+      // 7. 頸部與鎖骨陰影
+      c.fillStyle = skinDark;
+      c.fillRect(-3.6, chestY - 8, 7.2, 10);
+      c.fillStyle = skin;
+      c.fillRect(-3.2, chestY - 8, 5.2, 8);
+
+      // 8. 頭部、下顎輪廓與精緻五官 (頭高約 22~24px)
+      c.fillStyle = skin;
+      c.strokeStyle = '#1f1612';
+      c.lineWidth = 1.1;
+      c.beginPath();
+      c.moveTo(-9.5, headY - 4);
+      c.quadraticCurveTo(-10, headY - 14, 0, headY - 14);
+      c.quadraticCurveTo(10, headY - 14, 9.5, headY - 4);
+      c.lineTo(8, headY + 4);
+      c.quadraticCurveTo(3.5, headY + 11.5, 0, headY + 11.8);
+      c.quadraticCurveTo(-3.5, headY + 11.5, -8, headY + 4);
+      c.closePath();
+      c.fill(); c.stroke();
+
+      // 精緻雙眼與高光
+      const eyeY = headY + 0.5;
+      [-3.8, 3.8].forEach(ex => {
+        c.fillStyle = '#ffffff';
+        c.beginPath(); c.ellipse(ex, eyeY, 2.5, 1.9, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = app.eyeColor || '#2b5485';
+        c.beginPath(); c.ellipse(ex + 0.2, eyeY, 1.4, 1.6, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#141112';
+        c.beginPath(); c.arc(ex + 0.2, eyeY, 0.7, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#ffffff';
+        c.beginPath(); c.arc(ex - 0.5, eyeY - 0.7, 0.55, 0, Math.PI * 2); c.fill();
+        // 上眼線/睫毛
+        c.strokeStyle = '#1f1612';
+        c.lineWidth = 1.15;
+        c.beginPath(); c.moveTo(ex - 2.6, eyeY - 1.2); c.quadraticCurveTo(ex, eyeY - 2.5, ex + 2.6, eyeY - 1.1); c.stroke();
+      });
+
+      // 眉毛、鼻影、唇線
+      c.strokeStyle = hairDark;
+      c.lineWidth = 1.1;
+      c.beginPath();
+      c.moveTo(-6.2, eyeY - 3.6); c.lineTo(-1.8, eyeY - 3.1);
+      c.moveTo(1.8, eyeY - 3.1); c.lineTo(6.2, eyeY - 3.6);
+      c.stroke();
+
+      c.fillStyle = skinDark;
+      c.beginPath(); c.moveTo(0, eyeY + 1.5); c.lineTo(1.1, eyeY + 4.8); c.lineTo(-0.3, eyeY + 5); c.closePath(); c.fill();
+      c.strokeStyle = darkenHex(skin, 0.65);
+      c.lineWidth = 0.9;
+      c.beginPath(); c.moveTo(-2.1, headY + 7.8); c.quadraticCurveTo(0, headY + 8.6, 2.2, headY + 7.8); c.stroke();
+
+      // 9. 前層髮絲與瀏海 (Front Bangs)
+      const hairGrad = c.createLinearGradient(0, headY - 16, 0, headY + 4);
+      hairGrad.addColorStop(0, hairColor);
+      hairGrad.addColorStop(1, hairDark);
+      c.fillStyle = hairGrad;
+      c.strokeStyle = '#18120e';
+      c.lineWidth = 1.05;
+      c.beginPath();
+      c.arc(0, headY - 4, 11.2, Math.PI * 0.95, Math.PI * 2.05);
+      if (app.hairStyle === 'short') {
+        c.lineTo(10, headY + 1); c.lineTo(6, headY - 4); c.lineTo(3, headY + 2);
+        c.lineTo(-1, headY - 5); c.lineTo(-5, headY + 1.5); c.lineTo(-9, headY - 3); c.lineTo(-11, headY + 2);
+      } else if (app.hairStyle === 'center_long') {
+        c.lineTo(11, headY + 8); c.lineTo(6.5, headY + 2); c.lineTo(0, headY - 7);
+        c.lineTo(-6.5, headY + 2); c.lineTo(-11, headY + 8);
+      } else if (app.hairStyle === 'side_wave') {
+        c.lineTo(11, headY + 6); c.quadraticCurveTo(5, headY + 3, 2, headY - 2);
+        c.quadraticCurveTo(-5, headY + 4, -11, headY + 9);
+      } else {
+        // ponytail / samurai
+        c.lineTo(10.5, headY + 4); c.lineTo(6, headY - 2); c.lineTo(1, headY + 2);
+        c.lineTo(-4, headY - 3); c.lineTo(-8, headY + 3); c.lineTo(-10.5, headY + 5);
+      }
+      c.closePath();
+      c.fill(); c.stroke();
+
+      // 髮絲天使光圈高光
+      c.strokeStyle = 'rgba(255,255,255,0.28)';
+      c.lineWidth = 1.4;
+      c.beginPath();
+      c.arc(0, headY - 5, 8.2, Math.PI * 1.2, Math.PI * 1.8);
+      c.stroke();
+
+      // 10. 右手手臂與精細金屬武器 (Weapon Hand)
+      c.fillStyle = outfit.primary;
+      c.strokeStyle = '#18120e';
+      c.lineWidth = 1.1;
+      c.beginPath();
+      c.roundRect(shoulderW - 3, chestY + 5, 7, 29, 3);
+      c.fill(); c.stroke();
+      drawShoulder(1);
+
+      const handX = shoulderW + 0.5;
+      const handY = chestY + 35;
+
+      c.save();
+      c.translate(handX, handY);
+      if (app.weapon === 'sword') {
+        c.rotate(-0.32);
+        // 劍身金屬漸層
+        const sg = c.createLinearGradient(-3, 0, 3, 0);
+        sg.addColorStop(0, '#9aa5b1'); sg.addColorStop(0.5, '#f0f5fa'); sg.addColorStop(1, '#6e7a87');
+        c.fillStyle = sg; c.strokeStyle = '#18120e'; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(-2.5, -2); c.lineTo(-2.2, -52); c.lineTo(0, -60); c.lineTo(2.2, -52); c.lineTo(2.5, -2); c.closePath();
+        c.fill(); c.stroke();
+        // 護手與劍柄
+        c.fillStyle = '#d4a64a'; c.fillRect(-8, -3, 16, 3.5); c.strokeRect(-8, -3, 16, 3.5);
+        c.fillStyle = '#4a2e1d'; c.fillRect(-2, 0.5, 4, 11);
+        c.fillStyle = '#d4a64a'; c.beginPath(); c.arc(0, 13, 3, 0, Math.PI * 2); c.fill();
+      } else if (app.weapon === 'axe') {
+        c.rotate(-0.28);
+        c.fillStyle = '#5c3c24'; c.fillRect(-2, -46, 4, 62); c.strokeRect(-2, -46, 4, 62);
+        const ag = c.createLinearGradient(-16, -48, 16, -24);
+        ag.addColorStop(0, '#cfd8e3'); ag.addColorStop(0.5, '#eef3f7'); ag.addColorStop(1, '#58626e');
+        c.fillStyle = ag;
+        c.beginPath(); c.moveTo(2, -42); c.quadraticCurveTo(18, -50, 18, -28); c.quadraticCurveTo(10, -24, 2, -30); c.closePath();
+        c.fill(); c.stroke();
+        c.beginPath(); c.moveTo(-2, -42); c.quadraticCurveTo(-15, -48, -14, -30); c.quadraticCurveTo(-8, -26, -2, -30); c.closePath();
+        c.fill(); c.stroke();
+      } else if (app.weapon === 'spear') {
+        c.rotate(-0.18);
+        c.fillStyle = '#5e3d24'; c.fillRect(-1.8, -62, 3.6, 86);
+        const spg = c.createLinearGradient(-4, -80, 4, -56);
+        spg.addColorStop(0, '#ffffff'); spg.addColorStop(1, '#7a8899');
+        c.fillStyle = spg; c.strokeStyle = '#18120e'; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(0, -82); c.lineTo(-4.8, -60); c.lineTo(0, -56); c.lineTo(4.8, -60); c.closePath();
+        c.fill(); c.stroke();
+        c.fillStyle = cloakColor; c.beginPath(); c.moveTo(0, -57); c.lineTo(10 + sway * 0.4, -48); c.lineTo(0, -45); c.closePath(); c.fill();
+      } else if (app.weapon === 'bow') {
+        c.rotate(0.1);
+        c.strokeStyle = '#d4a64a'; c.lineWidth = 3.2;
+        c.beginPath(); c.arc(-8, -8, 30, -1.15, 1.15); c.stroke();
+        c.strokeStyle = '#f0e6cc'; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(4, -35); c.lineTo(4, 19); c.stroke();
+      } else if (app.weapon === 'staff') {
+        c.rotate(-0.14);
+        c.fillStyle = '#4e3522'; c.fillRect(-1.8, -52, 3.6, 74);
+        c.strokeStyle = '#e5c165'; c.lineWidth = 1.8;
+        c.beginPath(); c.arc(0, -58, 7.5, 0, Math.PI * 2); c.stroke();
+        const og = c.createRadialGradient(-2, -60, 1, 0, -58, 6);
+        og.addColorStop(0, '#ffffff'); og.addColorStop(0.5, '#59d2ff'); og.addColorStop(1, '#1d6fa3');
+        c.fillStyle = og;
+        c.beginPath(); c.arc(0, -58, 5.2, 0, Math.PI * 2); c.fill();
+      }
+      c.restore();
+
+      // 手掌覆蓋武器握把
+      c.fillStyle = '#3b2c22';
+      c.beginPath(); c.arc(handX, handY, 3.6, 0, Math.PI * 2); c.fill(); c.stroke();
+
+      c.restore();
+    }
+
+    // 繪製相襯的高精細寫實奇幻比例敵軍單位 (基準高度約 110~140px)
+    function drawEnemyUnit(c, x, y, scale, enemy, time = 0) {
+      c.save();
+      c.translate(x, y);
+      c.scale(scale, scale);
+      const breathe = Math.sin(time * 2.8 + enemy.gx) * 1.4;
+
+      c.fillStyle = 'rgba(0,0,0,0.42)';
+      c.beginPath();
+      c.ellipse(0, 56, 18, 5.5, 0, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = '#14100d';
+      c.lineWidth = 1.2;
+
+      if (enemy.type === 'slime') {
+        const sg = c.createRadialGradient(-6, 16 + breathe, 4, 0, 26 + breathe, 28);
+        sg.addColorStop(0, '#9cf5ff'); sg.addColorStop(0.5, enemy.color); sg.addColorStop(1, '#1b5a69');
+        c.fillStyle = sg;
+        c.beginPath();
+        c.moveTo(-22, 50);
+        c.quadraticCurveTo(-24, 10 + breathe, 0, 8 + breathe);
+        c.quadraticCurveTo(24, 10 + breathe, 22, 50);
+        c.closePath();
+        c.fill(); c.stroke();
+        c.fillStyle = 'rgba(255,255,255,0.65)';
+        c.beginPath(); c.ellipse(-7, 20 + breathe, 4, 2, -0.5, 0, Math.PI * 2); c.fill();
+      } else if (enemy.type === 'skeleton') {
+        // 修長骨骸戰士
+        c.fillStyle = '#d9d3c3';
+        c.fillRect(-6, 12, 3.5, 42); c.fillRect(2.5, 12, 3.5, 42);
+        c.fillRect(-10, -28 + breathe, 20, 24);
+        c.fillStyle = '#241c18';
+        c.fillRect(-7, -22 + breathe, 14, 2.5); c.fillRect(-6, -16 + breathe, 12, 2.5);
+        c.fillStyle = '#e0dac9';
+        c.beginPath(); c.arc(0, -44 + breathe, 10, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = '#140f0c'; c.fillRect(-5, -45 + breathe, 3.2, 3.2); c.fillRect(2, -45 + breathe, 3.2, 3.2);
+        c.fillStyle = '#7c858f'; c.fillRect(14, -48 + breathe, 3.2, 56);
+      } else if (enemy.type === 'darkknight') {
+        const dg = c.createLinearGradient(-20, -40, 20, 50);
+        dg.addColorStop(0, '#4f4459'); dg.addColorStop(0.5, '#2b2433'); dg.addColorStop(1, '#15101a');
+        c.fillStyle = '#5e1e29'; // 血色披風
+        c.beginPath(); c.moveTo(-18, -38 + breathe); c.lineTo(-28, 52); c.lineTo(24, 48); c.lineTo(18, -38 + breathe); c.closePath(); c.fill();
+        c.fillStyle = dg;
+        c.fillRect(-9, 8, 7, 46); c.fillRect(2, 8, 7, 46);
+        c.beginPath(); c.roundRect(-19, -40 + breathe, 38, 48, 6); c.fill(); c.stroke();
+        c.beginPath(); c.arc(0, -56 + breathe, 11.5, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = '#ff4242'; c.fillRect(-6, -57 + breathe, 12, 2.8);
+        c.fillStyle = '#9aa5b1'; c.fillRect(20, -68 + breathe, 5, 76);
+      } else if (enemy.type === 'ogre') {
+        const og = c.createLinearGradient(-24, -40, 24, 52);
+        og.addColorStop(0, '#8d9c68'); og.addColorStop(1, '#4c5734');
+        c.fillStyle = og;
+        c.fillRect(-13, 14, 10, 40); c.fillRect(3, 14, 10, 40);
+        c.beginPath(); c.roundRect(-24, -36 + breathe, 48, 54, 10); c.fill(); c.stroke();
+        c.beginPath(); c.arc(0, -50 + breathe, 12, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = '#543924'; c.fillRect(22, -46 + breathe, 8, 54);
+      } else {
+        // 哥布林斥候 / 荒野強盜
+        const eg = c.createLinearGradient(-14, -32, 14, 52);
+        eg.addColorStop(0, enemy.color); eg.addColorStop(1, darkenHex(enemy.color, 0.55));
+        c.fillStyle = '#30251e';
+        c.fillRect(-7, 10, 5.5, 42); c.fillRect(1.5, 10, 5.5, 42);
+        c.fillStyle = eg;
+        c.beginPath(); c.roundRect(-14, -32 + breathe, 28, 42, 6); c.fill(); c.stroke();
+        c.beginPath(); c.arc(0, -48 + breathe, 10, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = '#ffdf75'; c.fillRect(-5, -49 + breathe, 3, 2.5); c.fillRect(2, -49 + breathe, 3, 2.5);
+        c.fillStyle = '#9aa3ad'; c.fillRect(14, -34 + breathe, 3, 38);
+      }
+      c.restore();
+    }
+
+    // =========================================================
+    // 5. 世界生成與狀態管理
+    // =========================================================
+    function generateWorld(seed) {
+      const rng = createRNG(seed);
+      const nodeCount = 10;
+      const nodes = [];
+      const usedNames = new Set();
+
+      const coastPoints = [];
+      for (let i = 0; i < 22; i++) {
+        const angle = (i / 22) * Math.PI * 2;
+        const radius = 0.36 + rng() * 0.11;
+        coastPoints.push({
+          x: 0.5 + Math.cos(angle) * (radius * 1.15),
+          y: 0.5 + Math.sin(angle) * (radius * 0.92)
+        });
+      }
+
+      for (let i = 0; i < nodeCount; i++) {
+        const isRuin = i >= 7;
+        let x, y, tries = 0;
+        do {
+          x = 0.16 + rng() * 0.68;
+          y = 0.18 + rng() * 0.64;
+          tries++;
+        } while (tries < 120 && nodes.some(n => Math.hypot(n.x - x, n.y - y) < 0.16));
+
+        let name = '';
+        do {
+          name = isRuin ? pick(rng, RUIN_PREFIX) + pick(rng, RUIN_SUFFIX) : pick(rng, NAME_PREFIX) + pick(rng, NAME_SUFFIX);
+        } while (usedNames.has(name));
+        usedNames.add(name);
+
+        const spec = pick(rng, SPECIALTIES);
+        const security = isRuin ? '極低' : pick(rng, ['優良', '普通', '動盪']);
+        const priceIndex = +(0.8 + rng() * 0.55).toFixed(2);
+
+        nodes.push({
+          id: i, name, isRuin, x, y, neighbors: [], security, priceIndex,
+          specialtyId: spec.id, specialtyName: spec.name,
+          desc: isRuin ? '瀰漫古老魔力的危險遺址，常有魔物盤踞與失落寶藏。' : `以出產「${spec.name}」聞名的${security === '動盪' ? '邊境聚落' : '繁華城鎮'}。`,
+          tavernQuests: []
+        });
+      }
+
+      const connected = new Set([0]);
+      const edges = [];
+      while (connected.size < nodes.length) {
+        let bestA = -1, bestB = -1, bestDist = Infinity;
+        for (const a of connected) {
+          for (const b of nodes) {
+            if (connected.has(b.id)) continue;
+            const d = Math.hypot(nodes[a].x - b.x, nodes[a].y - b.y);
+            if (d < bestDist) {
+              bestDist = d;
+              bestA = a;
+              bestB = b.id;
+            }
+          }
+        }
+        if (bestA !== -1 && bestB !== -1) {
+          nodes[bestA].neighbors.push(bestB);
+          nodes[bestB].neighbors.push(bestA);
+          edges.push([bestA, bestB]);
+          connected.add(bestB);
+        }
+      }
+
+      for (let i = 0; i < 4; i++) {
+        const a = Math.floor(rng() * nodes.length);
+        const sorted = nodes.filter(n => n.id !== a && !nodes[a].neighbors.includes(n.id))
+          .sort((u, v) => Math.hypot(nodes[a].x - u.x, nodes[a].y - u.y) - Math.hypot(nodes[a].x - v.x, nodes[a].y - v.y));
+        if (sorted[0]) {
+          const b = sorted[0].id;
+          nodes[a].neighbors.push(b); nodes[b].neighbors.push(a); edges.push([a, b]);
+        }
+      }
+
+      nodes.forEach(n => { if (!n.isRuin) n.tavernQuests = createQuestsForTown(rng, n, nodes); });
+      return { seed, nodes, edges, coastPoints };
+    }
+
+    function createQuestsForTown(rngFn, town, allNodes) {
+      const others = allNodes.filter(n => n.id !== town.id);
+      const ruins = allNodes.filter(n => n.isRuin);
+      const quests = [];
+      const targetRuin = ruins.length ? pick(rngFn, ruins) : pick(rngFn, others);
+      const mLv = Math.min(4, Math.floor(rngFn() * 3) + 1);
+      quests.push({
+        id: `q_${town.id}_${Math.floor(rngFn() * 100000)}`,
+        type: 'hunt',
+        title: `討伐【${targetRuin.name}】魔物`,
+        targetNodeId: targetRuin.id,
+        targetNodeName: targetRuin.name,
+        rewardGold: 120 + mLv * 45,
+        rewardFame: 8 + mLv * 4,
+        desc: `前往 ${targetRuin.name} 進入戰鬥地圖消滅盤踞的敵軍。`
+      });
+
+      const destTown = pick(rngFn, others.filter(o => !o.isRuin));
+      if (destTown) {
+        quests.push({
+          id: `q_${town.id}_${Math.floor(rngFn() * 100000)}`,
+          type: 'delivery',
+          title: `運送秘函至【${destTown.name}】`,
+          targetNodeId: destTown.id,
+          targetNodeName: destTown.name,
+          rewardGold: 90 + Math.floor(rngFn() * 65),
+          rewardFame: 6,
+          desc: `將公會封蠟秘函安全送達 ${destTown.name}。`
+        });
+      }
+      return quests;
+    }
+
+    function createNewGame(customSeed = null, legacy = null) {
+      const seed = customSeed ?? Math.floor(100000 + Math.random() * 899999);
+      const world = legacy ? legacy.world : generateWorld(seed);
+      const gen = legacy ? legacy.generation + 1 : 1;
+      const startGold = legacy ? 220 + Math.floor(legacy.gold * 0.4) : 300;
+      const startFame = legacy ? Math.floor(legacy.fame * 0.35) : 0;
+      const heroName = HERO_NAMES[Math.floor(Math.random() * HERO_NAMES.length)];
+
+      state = {
+        world,
+        day: legacy ? legacy.day : 1,
+        generation: gen,
+        currentNodeId: 0,
+        hero: {
+          name: heroName,
+          age: 18,
+          lv: 1,
+          exp: 0,
+          hp: 110,
+          maxHp: 110,
+          mp: 45,
+          maxMp: 45,
+          food: 15,
+          gold: startGold,
+          fame: startFame,
+          infamy: 0,
+          potions: 2,
+          weaponId: 'sword',
+          appearance: legacy ? { ...legacy.appearance } : defaultAppearance(),
+          stats: { str: 12 + (legacy ? 1 : 0), agi: 11 + (legacy ? 1 : 0), vit: 12, int: 10, cha: 10 },
+          cargo: {}
+        },
+        activeQuests: [],
+        chronicle: legacy ? [...legacy.chronicle] : [],
+        logs: []
+      };
+
+      const startNode = getCurrentNode();
+      if (legacy) {
+        addChronicle(`第 ${gen} 代【${heroName}】繼承遺志，攜帶 ${startGold}G 再度啟程。`);
+        addLog(`【世代傳承】第 ${gen} 代「${heroName}」接過《卡拉蒙之書》！`, 'text-emerald-300');
+      } else {
+        addChronicle(`開啟新紀元（種子 ${seed}），第 1 代【${heroName}】自「${startNode.name}」啟程。`);
+        addLog(`歡迎來到《俠客遊：卡拉蒙之書》！全新大陸已生成（種子：${seed}）。`, 'text-amber-300');
+      }
+      exitBattleView();
+      renderAll();
+    }
+
+    function getCurrentNode() { return state.world.nodes.find(n => n.id === state.currentNodeId); }
+    function getWeapon() { return WEAPONS.find(w => w.id === state.hero.weaponId) || WEAPONS[0]; }
+    function formatDate(d) {
+      const y = Math.floor((d - 1) / 360) + 1;
+      const dy = (d - 1) % 360;
+      const s = ['春', '夏', '秋', '冬'][Math.floor(dy / 90)];
+      return `第 ${y} 年 ${s} ${(dy % 90) + 1} 日`;
+    }
+    function advanceDays(days) {
+      const oy = Math.floor((state.day - 1) / 360);
+      state.day += days;
+      const ny = Math.floor((state.day - 1) / 360);
+      if (ny > oy) { state.hero.age += (ny - oy); addLog(`歲月流逝，${state.hero.name} 長了一歲（${state.hero.age} 歲）。`, 'text-sky-300'); }
+    }
+    function addLog(msg, cls = 'text-stone-200') {
+      state.logs.unshift({ day: state.day, msg, cls });
+      if (state.logs.length > 60) state.logs.pop();
+      renderLogs();
+    }
+    function addChronicle(entry) {
+      state.chronicle.unshift(`[${formatDate(state.day)}] ${entry}`);
+      if (state.chronicle.length > 50) state.chronicle.pop();
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+    function getTradePrice(node, spec) {
+      const mult = node.specialtyId === spec.id ? 0.72 : node.priceIndex;
+      return Math.max(8, Math.round(spec.basePrice * mult));
+    }
+
+    // =========================================================
+    // 6. 世界地圖繪製與互動 (World Canvas)
+    // =========================================================
+    const worldCanvas = document.getElementById('world-canvas');
+    const wctx = worldCanvas.getContext('2d');
+
+    function resizeWorldCanvas() {
+      const container = document.getElementById('map-container');
+      if (!container || container.offsetParent === null) return;
+      const rect = container.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      worldCanvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      worldCanvas.height = Math.max(240, Math.floor(rect.height * dpr));
+      wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawWorldMap(rect.width, rect.height);
+    }
+
+// ===== v2 detailed terrain: seeded value-noise fBm heightfield (presentation only) =====
+    function tHash(x,y,seed=0){
+      let n=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Math.imul(seed|0,974634211);
+      n=Math.imul(n^(n>>>13),1274126177);
+      return ((n^(n>>>16))>>>0)/4294967295;
+    }
+    function vNoise(x,y,seed){
+      const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;
+      const sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+      const a=tHash(ix,iy,seed),b=tHash(ix+1,iy,seed),c=tHash(ix,iy+1,seed),d=tHash(ix+1,iy+1,seed);
+      return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy;
+    }
+    function fbm(x,y,seed,oct=5){
+      let amp=.5,f=1,sum=0,norm=0;
+      for(let i=0;i<oct;i++){sum+=amp*vNoise(x*f,y*f,seed+i*101);norm+=amp;amp*=.5;f*=2.03;}
+      return sum/norm;
+    }
+    function terrainHeight(u,v,seed,nodes){
+      const re=Math.hypot((u-.5)/.47,(v-.5)/.41);
+      const e=fbm(u*3.6+(seed%17),v*3.6,seed);
+      const r=1-Math.abs(2*fbm(u*2.8+9.3,v*2.8+4.1,seed+31)-1);
+      const ridge=Math.pow(Math.max(0,r-.60)/.40,1.7);
+      let h=.60-re*.10-Math.max(0,re-.74)*.62+(e-.5)*.34+ridge*.34;
+      for(const n of nodes){
+        const dist=Math.hypot((u-n.x)*1.15,v-n.y);
+        const w=Math.exp(-Math.pow(dist/.055,2))*.9;
+        h=h*(1-w)+.535*w;
+      }
+      return h;
+    }
+    let terrainCache={key:'',canvas:null,H:null,cols:0,rows:0,decor:[]};
+    function buildTerrain(w,h){
+      const seed=state.world.seed||1,nodes=state.world.nodes;
+      const cols=Math.max(180,Math.min(300,Math.round(w/3.2)));
+      const rows=Math.max(130,Math.min(220,Math.round(h/3.2)));
+      const key=seed+'|'+cols+'x'+rows+'|'+nodes.map(n=>n.x.toFixed(3)+','+n.y.toFixed(3)).join(';');
+      if(terrainCache.key===key)return terrainCache;
+      const H=new Float32Array(cols*rows),M=new Float32Array(cols*rows);
+      for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+        const u=x/(cols-1),v=y/(rows-1);
+        H[y*cols+x]=terrainHeight(u,v,seed,nodes);
+        M[y*cols+x]=fbm(u*4.4+3.7,v*4.4,seed+77);
+      }
+      const off=document.createElement('canvas');off.width=cols;off.height=rows;
+      const octx=off.getContext('2d');
+      const img=octx.createImageData(cols,rows),px=img.data;
+      const setPx=(x,y,c,f=1)=>{const i=(y*cols+x)*4;
+        px[i]=Math.max(0,Math.min(255,c[0]*f));px[i+1]=Math.max(0,Math.min(255,c[1]*f));
+        px[i+2]=Math.max(0,Math.min(255,c[2]*f));px[i+3]=255;};
+      for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+        const hh=H[y*cols+x],m=M[y*cols+x],r=tHash(x,y,seed+5);
+        const nearSea=(x>1&&H[y*cols+x-2]<.40)||(x<cols-2&&H[y*cols+x+2]<.40)||
+                      (y>1&&H[(y-2)*cols+x]<.40)||(y<rows-2&&H[(y+2)*cols+x]<.40);
+        let c;
+        if(hh<.26)c=r<.08?[18,56,104]:[14,44,88];
+        else if(hh<.34)c=r<.10?[30,88,140]:[20,70,120];
+        else if(hh<.40)c=r<.08?[96,168,206]:[44,116,162];
+        else if(hh<.435&&nearSea)c=r<.6?[226,200,132]:[212,184,114];
+        else if(hh<.66){
+          if(m>.545)c=r<.55?[34,88,42]:[44,106,50];
+          else if(m<.40)c=r<.5?[126,150,74]:[112,140,66];
+          else c=r<.5?[84,146,62]:[72,130,54];
+        }
+        else if(hh<.78)c=r<.5?[116,122,70]:[102,110,60];
+        else if(hh<.90)c=r<.5?[124,116,110]:[104,98,94];
+        else c=r<.7?[238,243,247]:[216,226,234];
+        let f=1;
+        if(x>0&&y>0&&hh>=.40){
+          const slope=(hh-H[y*cols+x-1])+(hh-H[(y-1)*cols+x]);
+          f=1+Math.max(-.22,Math.min(.22,slope*2.2));
+        }
+        setPx(x,y,c,f);
+      }
+      // rivers: steepest descent from high ground to the sea
+      const sources=[];
+      for(let y=3;y<rows-3;y+=3)for(let x=3;x<cols-3;x+=3){
+        const hh=H[y*cols+x];
+        if(hh>.74&&hh<.93&&tHash(x,y,seed+913)<.30)sources.push({x,y,hh});
+      }
+      sources.sort((a,b)=>tHash(a.x,a.y,seed+55)-tHash(b.x,b.y,seed+55));
+      const chosen=[];
+      for(const s0 of sources){
+        if(chosen.length>=5)break;
+        if(chosen.some(c=>Math.hypot(c.x-s0.x,c.y-s0.y)<cols*.20))continue;
+        chosen.push(s0);
+      }
+      for(const s0 of chosen){
+        let {x,y}=s0;const seen=new Set();
+        for(let step=0;step<500;step++){
+          if(x<1||y<1||x>=cols-1||y>=rows-1)break;
+          const hh=H[y*cols+x];
+          if(hh<.40)break;
+          const nearNode=nodes.some(n=>Math.hypot(x/cols-n.x,y/rows-n.y)<.028);
+          if(!nearNode){
+            setPx(x,y,[52,124,178]);
+            if(tHash(x,y,seed+31)<.55&&x+1<cols)setPx(x+1,y,[66,140,192]);
+          }
+          seen.add(y*cols+x);
+          let bx=-1,by=-1,bh=Infinity;
+          for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+            if(!dx&&!dy)continue;
+            const nx=x+dx,ny=y+dy,nh=H[ny*cols+nx]+tHash(nx,ny,seed+step)*.004;
+            if(!seen.has(ny*cols+nx)&&nh<bh){bh=nh;bx=nx;by=ny;}
+          }
+          if(bx<0)break;
+          x=bx;y=by;
+        }
+      }
+      octx.putImageData(img,0,0);
+      // decorations: forest stands + mountain peaks (deterministic)
+      const decor=[];
+      for(let y=2;y<rows-2;y+=4)for(let x=2;x<cols-2;x+=4){
+        const u=x/cols,v=y/rows,hh=H[y*cols+x],m=M[y*cols+x],r=tHash(x*3,y*5,seed+7);
+        if(nodes.some(n=>Math.hypot((u-n.x)*1.15,v-n.y)<.05))continue;
+        if(hh>.76&&r<.34)decor.push({u,v,kind:'mtn',s:.8+Math.min(.9,(hh-.76)*4),r});
+        else if(hh>=.44&&hh<.67&&m>.56&&r<.52)decor.push({u,v,kind:r<.3?'pine':'tree',s:.75+r*.6,r});
+        else if(hh>=.68&&hh<=.76&&r>.93)decor.push({u,v,kind:'rock',s:.6+r*.5,r});
+      }
+      terrainCache={key,canvas:off,H,cols,rows,decor};
+      return terrainCache;
+    }
+    function heightAtUV(tc,u,v){
+      const x=Math.max(0,Math.min(tc.cols-1,Math.round(u*(tc.cols-1))));
+      const y=Math.max(0,Math.min(tc.rows-1,Math.round(v*(tc.rows-1))));
+      return tc.H[y*tc.cols+x];
+    }
+
+    function drawWorldMap(w, h) {
+      if (!state) return;
+      wctx.imageSmoothingEnabled=false;
+      const tc=buildTerrain(w,h);
+      wctx.drawImage(tc.canvas,0,0,w,h);
+      const seed=state.world.seed||1;
+      // forest / mountain decorations
+      const decoPx=Math.max(1.1,Math.min(w,h)/330);
+      for(const d of tc.decor){
+        const cx=d.u*w,cy=d.v*h;
+        if(d.kind==='mtn')
+          drawPxSprite(wctx,SPR_MTN,{K:'#26262c',W:'#eef3f7',w:'#c9d4de',L:'#8d929c',l:'#767c88',D:'#5c6068',d:'#484c54'},cx,cy+8*decoPx*d.s,decoPx*1.55*d.s);
+        else if(d.kind==='pine')
+          drawPxSprite(wctx,SPR_PINE,{K:'#122e16',G:'#1f5226',g:'#3f8a3a',T:'#4a2e1a'},cx,cy+6*decoPx*d.s,decoPx*1.25*d.s);
+        else if(d.kind==='tree')
+          drawPxSprite(wctx,SPR_TREE,{K:'#173d1e',G:'#2e6b34',g:'#57a047',T:'#5c3a21'},cx,cy+6*decoPx*d.s,decoPx*1.25*d.s);
+        else
+          drawPxSprite(wctx,SPR_MTN,{K:'#2c2c30',W:'#9aa0a8',w:'#7c828a',L:'#7a7f8a',l:'#64686f',D:'#54585f',d:'#42464c'},cx,cy+5*decoPx*d.s,decoPx*.8*d.s);
+      }
+      const cur=getCurrentNode();
+      // roads that bend around sea and high mountains
+      state.world.edges.forEach(([a,b],ei)=>{
+        const na=state.world.nodes[a],nb=state.world.nodes[b];
+        const adj=(a===cur.id||b===cur.id);
+        const distPx=Math.hypot((nb.x-na.x)*w,(nb.y-na.y)*h);
+        const steps=Math.max(16,Math.floor(distPx/3));
+        const dx=nb.x-na.x,dy=nb.y-na.y,len=Math.hypot(dx,dy)||1;
+        const pxn=-dy/len,pyn=dx/len;
+        let prevOff=0;
+        for(let i=0;i<=steps;i++){
+          const t=i/steps;
+          const bend=Math.sin(t*Math.PI)*Math.sin(ei*2.7+seed%5)*.018;
+          let bestOff=bend,bestCost=Infinity;
+          for(const off of [bend,bend+.012,bend-.012,bend+.025,bend-.025,bend+.04,bend-.04]){
+            const u=na.x+dx*t+pxn*off,v=na.y+dy*t+pyn*off;
+            const hh=heightAtUV(tc,u,v);
+            let cost=Math.abs(off-prevOff)*3;
+            if(hh<.40)cost+=(.40-hh)*6;
+            if(hh>.84)cost+=(hh-.84)*5;
+            if(cost<bestCost){bestCost=cost;bestOff=off;}
+          }
+          prevOff=bestOff;
+          const x=(na.x+dx*t+pxn*bestOff)*w,y=(na.y+dy*t+pyn*bestOff)*h;
+          const s2=adj?6:4.4;
+          pxRect(wctx,x-s2/2,y-s2/2,s2,s2,adj?'#8a6a34':'#7d6234');
+          pxRect(wctx,x-s2/2+1,y-s2/2+1,s2-2,s2-2,adj?'#e8c87e':'#c8a55e');
+          if(i%4===0)pxRect(wctx,x-1,y-1,2,2,adj?'#f6e2a4':'#dec084');
+        }
+      });
+      // nodes as detailed pixel buildings + labels
+      state.world.nodes.forEach(n=>{
+        const nx=n.x*w,ny=n.y*h,isCurrent=n.id===cur.id,isNeighbor=cur.neighbors.includes(n.id),isHover=n.id===hoverNodeId;
+        const px=Math.max(1.7,Math.min(2.7,Math.min(w,h)/215))*(isHover?1.15:1);
+        if(isCurrent||isNeighbor||isHover){
+          const bw=34*px,bh=24*px;
+          wctx.strokeStyle=isCurrent?'#ffe27a':n.isRuin?'#ff7a6b':'#7dff9a';wctx.lineWidth=3;
+          wctx.setLineDash([6,4]);wctx.strokeRect(nx-bw/2,ny-bh,bw,bh);wctx.setLineDash([]);
+        }
+        pxRect(wctx,nx-14*px,ny-2,28*px,4,'rgba(0,0,0,.35)');
+        if(n.isRuin)drawPxSprite(wctx,SPR_RUIN,{K:'#1c1c22',G:'#9aa0aa',g:'#7c828c',V:'#3f7a3a',D:'#241a12'},nx,ny,px);
+        else if(n.id===0)drawPxSprite(wctx,SPR_CASTLE,{K:'#241a12',W:'#efe0bc',B:'#33549e',b:'#274276',F:'#c23b2e',Y:'#ffd76a',D:'#4a2e1a',G:'#8a8578'},nx,ny,px);
+        else drawPxSprite(wctx,SPR_TOWN,{K:'#2b1a10',R:isNeighbor?'#c8402f':'#a34a3a',r:isNeighbor?'#a82f22':'#84392c',W:'#f4e4bc',w:'#e2cda0',Y:'#ffd76a',D:'#4a2e1a',C:'#8a8f9a',F:'#d96a8a',S:'#7a4a26',G:'#9a9588'},nx,ny,px);
+        if(isCurrent){
+          const bob=Math.abs(Math.sin(animTime*3))*3;
+          drawPixelHero(wctx,nx+19*px,ny+2,px*1.05,state.hero.appearance,bob);
+        }
+        wctx.font=`bold ${isCurrent?13:12}px "Noto Serif TC",sans-serif`;wctx.textAlign='center';
+        const tw=wctx.measureText(n.name).width+10;
+        pxRect(wctx,nx-tw/2,ny+5,tw,17,'rgba(16,12,8,.85)');
+        wctx.strokeStyle=isCurrent?'#e8b84b':'#6e5228';wctx.lineWidth=1;wctx.strokeRect(nx-tw/2,ny+5,tw,17);
+        wctx.fillStyle=isCurrent?'#ffe194':isNeighbor?'#d7f7e4':'#e8dcc4';
+        wctx.fillText(n.name,nx,ny+18);
+      });
+    }
+
+    function getNodeAt(clientX, clientY) {
+      const rect = worldCanvas.getBoundingClientRect();
+      const x = clientX - rect.left, y = clientY - rect.top;
+      return state.world.nodes.find(n => Math.hypot(n.x * rect.width - x, n.y * rect.height - y) < 22);
+    }
+
+    worldCanvas.addEventListener('mousemove', (e) => {
+      const node = getNodeAt(e.clientX, e.clientY);
+      const tt = document.getElementById('map-tooltip');
+      if (node) {
+        hoverNodeId = node.id;
+        const cur = getCurrentNode();
+        const canMove = cur.neighbors.includes(node.id);
+        document.getElementById('tt-name').textContent = `${node.isRuin ? '☠️' : '🏰'} ${node.name}`;
+        document.getElementById('tt-info').innerHTML = `
+          <div>治安：${node.security} | 物價：${Math.round(node.priceIndex * 100)}%</div>
+          <div>特產：${node.specialtyName}</div>
+          <div class="${canMove ? 'text-emerald-300 font-semibold' : node.id === cur.id ? 'text-amber-300' : 'text-stone-400'}">
+            ${node.id === cur.id ? '📍 你目前在此處' : canMove ? '👉 點擊移動（消耗 2 天與 2 糧食）' : '未與當前位置直連'}
+          </div>`;
+        const rect = document.getElementById('map-container').getBoundingClientRect();
+        tt.style.left = `${Math.min(e.clientX - rect.left + 14, rect.width - 210)}px`;
+        tt.style.top = `${Math.max(8, e.clientY - rect.top - 10)}px`;
+        tt.classList.remove('hidden');
+      } else {
+        hoverNodeId = null;
+        tt.classList.add('hidden');
+      }
+    });
+
+    worldCanvas.addEventListener('mouseleave', () => {
+      hoverNodeId = null;
+      document.getElementById('map-tooltip').classList.add('hidden');
+    });
+
+    worldCanvas.addEventListener('click', (e) => {
+      if (battle) return;
+      const node = getNodeAt(e.clientX, e.clientY);
+      if (!node) return;
+      const cur = getCurrentNode();
+      if (node.id === cur.id) return;
+      if (!cur.neighbors.includes(node.id)) return showToast('只能移動到與當前位置有道路相連的節點！');
+      travelTo(node);
+    });
+
+    function travelTo(dest) {
+      advanceDays(2);
+      if (state.hero.food >= 2) state.hero.food -= 2;
+      else {
+        state.hero.food = 0;
+        state.hero.hp = Math.max(1, state.hero.hp - 12);
+        addLog('糧食耗盡！在飢餓中行軍，生命減少 12。', 'text-rose-400');
+      }
+      state.currentNodeId = dest.id;
+      addLog(`啟程前往【${dest.name}】（消耗 2 天）。`, 'text-amber-200');
+
+      state.activeQuests.slice().forEach(q => {
+        if (q.type === 'delivery' && q.targetNodeId === dest.id) {
+          state.hero.gold += q.rewardGold; state.hero.fame += q.rewardFame;
+          state.activeQuests = state.activeQuests.filter(x => x.id !== q.id);
+          addLog(`✅ 完成委託【${q.title}】，獲得 ${q.rewardGold}G 與 ${q.rewardFame} 名聲！`, 'text-emerald-300');
+          addChronicle(`於「${dest.name}」完成委託「${q.title}」。`);
+          showToast(`完成委託！獲得 ${q.rewardGold}G`);
+        }
+      });
+
+      const roll = Math.random();
+      if (dest.isRuin) {
+        const huntQ = state.activeQuests.find(q => q.type === 'hunt' && q.targetNodeId === dest.id);
+        addLog(`踏入危險的【${dest.name}】，進入戰鬥地圖！`, 'text-rose-300');
+        enterBattleMode(dest.name, huntQ || null);
+      } else if (roll < 0.32) {
+        addLog(`旅途中遭遇魔物伏擊，進入戰鬥地圖！`, 'text-rose-300');
+        enterBattleMode(`${dest.name}近郊`, null);
+      } else if (roll < 0.45) {
+        const fg = 25 + Math.floor(Math.random() * 45);
+        state.hero.gold += fg;
+        addLog(`途中協助迷路的商隊指路，獲贈 ${fg}G 謝禮。`, 'text-emerald-300');
+      }
+      renderAll();
+    }
+
+    // =========================================================
+    // 7. 2D 網格化戰術戰鬥地圖 (Tactical Battle Map Mode)
+    // =========================================================
+    const BATTLE_COLS = 10;
+    const BATTLE_ROWS = 7;
+    const battleCanvas = document.getElementById('battle-canvas');
+    const bctx = battleCanvas.getContext('2d');
+
+    function enterBattleMode(terrainTitle = '荒野戰場', linkedQuest = null) {
+      // 產生 10x7 隨機地形
+      const grid = [];
+      for (let y = 0; y < BATTLE_ROWS; y++) {
+        const row = [];
+        for (let x = 0; x < BATTLE_COLS; x++) {
+          let t = 'grass';
+          const r = Math.random();
+          if (x > 1 && x < BATTLE_COLS - 2 && r < 0.14) t = 'rock';
+          else if (r < 0.30) t = 'forest';
+          else if (r < 0.42) t = 'ruin';
+          else if (r < 0.50) t = 'mud';
+          row.push(t);
+        }
+        grid.push(row);
+      }
+      // 確保玩家出生點與敵軍區域可通行
+      grid[3][1] = 'ruin';
+      grid[2][7] = 'grass'; grid[3][8] = 'grass'; grid[4][7] = 'grass';
+
+      // 生成 2~4 名敵人
+      const enemyCount = linkedQuest ? 3 : (2 + Math.floor(Math.random() * 2));
+      const enemies = [];
+      const spawnPts = [{x:7,y:2},{x:8,y:3},{x:7,y:4},{x:8,y:1},{x:8,y:5}];
+      for (let i = 0; i < enemyCount; i++) {
+        const tpl = MONSTER_POOL[Math.min(MONSTER_POOL.length - 1, Math.floor(Math.random() * (state.hero.lv + 2)))];
+        const sp = spawnPts[i];
+        grid[sp.y][sp.x] = 'grass';
+        enemies.push({
+          id: i, ...tpl, maxHp: tpl.hp, gx: sp.x, gy: sp.y, alive: true
+        });
+      }
+
+      battle = {
+        grid,
+        terrainTitle,
+        linkedQuest,
+        turn: 'player',
+        action: 'move', // move, attack, skill_slash, skill_spin
+        player: { gx: 1, gy: 3, ap: 3, maxAp: 3, hasAttacked: false, faceDir: 1 },
+        enemies,
+        over: false
+      };
+
+      document.getElementById('view-world').classList.add('hidden');
+      document.getElementById('view-battle').classList.remove('hidden');
+      document.getElementById('battle-result-overlay').classList.add('hidden');
+      document.getElementById('battle-terrain-name').textContent = terrainTitle;
+      document.getElementById('ui-mode-badge').textContent = '⚔️ 戰術戰鬥中';
+      document.getElementById('ui-mode-badge').className = 'px-2 py-0.2 rounded bg-rose-900/70 text-rose-200 border border-rose-500/50';
+      setBattleAction('move');
+      resizeBattleCanvas();
+      updateBattleUI();
+    }
+
+    function exitBattleView() {
+      battle = null;
+      document.getElementById('view-battle').classList.add('hidden');
+      document.getElementById('view-world').classList.remove('hidden');
+      document.getElementById('ui-mode-badge').textContent = '大陸探索中';
+      document.getElementById('ui-mode-badge').className = 'px-2 py-0.2 rounded bg-amber-900/60 text-amber-200 border border-amber-500/40';
+      resizeWorldCanvas();
+    }
+
+    function setBattleAction(act) {
+      if (!battle) return;
+      battle.action = act;
+      document.querySelectorAll('#view-battle [id^="bt-btn-"]').forEach(b => b.classList.remove('action-active'));
+      const mapId = { move: 'bt-btn-move', attack: 'bt-btn-attack', skill_slash: 'bt-btn-skill-slash', skill_spin: 'bt-btn-skill-spin' };
+      if (mapId[act]) document.getElementById(mapId[act]).classList.add('action-active');
+
+      const hints = {
+        move: '藍色高亮格為可移動範圍（泥沼消耗 2 移動力，森林提供防禦加成）。',
+        attack: `紅色高亮格為【${getWeapon().name}】射程（${getWeapon().range} 格），點擊敵人攻擊！`,
+        skill_slash: '強力斬擊：射程 1 格，消耗 8 MP 造成 1.6 倍重擊！',
+        skill_spin: '旋風斬：直接攻擊周圍 1 格內所有敵人（消耗 12 MP）。'
+      };
+      document.getElementById('battle-hint').textContent = '提示：' + (hints[act] || '');
+    }
+
+    function updateBattleUI() {
+      if (!battle) return;
+      document.getElementById('bt-ap-left').textContent = battle.player.ap;
+      document.getElementById('bt-potions').textContent = state.hero.potions;
+      document.getElementById('battle-turn-badge').textContent = battle.turn === 'player' ? '玩家回合' : '敵軍行動中';
+      document.getElementById('bt-btn-attack').disabled = battle.player.hasAttacked || battle.turn !== 'player';
+      document.getElementById('bt-btn-skill-slash').disabled = battle.player.hasAttacked || state.hero.mp < 8 || battle.turn !== 'player';
+      document.getElementById('bt-btn-skill-spin').disabled = battle.player.hasAttacked || state.hero.mp < 12 || battle.turn !== 'player';
+      document.getElementById('bt-btn-skill-heal').disabled = state.hero.mp < 10 || battle.turn !== 'player';
+      document.getElementById('bt-btn-potion').disabled = state.hero.potions <= 0 || battle.turn !== 'player';
+      renderHero();
+    }
+
+    function getMoveCost(x, y) {
+      const t = battle.grid[y][x];
+      if (t === 'rock') return 99;
+      if (t === 'mud') return 2;
+      return 1;
+    }
+
+    function getReachableCells() {
+      if (!battle || battle.player.ap <= 0) return [];
+      const res = [];
+      const p = battle.player;
+      for (let y = 0; y < BATTLE_ROWS; y++) {
+        for (let x = 0; x < BATTLE_COLS; x++) {
+          const dist = Math.abs(x - p.gx) + Math.abs(y - p.gy);
+          if (dist === 0 || dist > p.ap) continue;
+          if (getMoveCost(x, y) > p.ap) continue;
+          if (battle.enemies.some(e => e.alive && e.gx === x && e.gy === y)) continue;
+          res.push({ x, y });
+        }
+      }
+      return res;
+    }
+
+    function getAttackRangeCells() {
+      if (!battle || battle.player.hasAttacked) return [];
+      const range = battle.action === 'skill_slash' ? 1 : battle.action === 'skill_spin' ? 1 : getWeapon().range;
+      const res = [];
+      for (let y = 0; y < BATTLE_ROWS; y++) {
+        for (let x = 0; x < BATTLE_COLS; x++) {
+          const dist = Math.abs(x - battle.player.gx) + Math.abs(y - battle.player.gy);
+          if (dist >= 1 && dist <= range) res.push({ x, y });
+        }
+      }
+      return res;
+    }
+
+    function resizeBattleCanvas() {
+      const container = document.getElementById('battle-container');
+      if (!container || container.offsetParent === null) return;
+      const rect = container.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      battleCanvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      battleCanvas.height = Math.max(240, Math.floor(rect.height * dpr));
+      bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawBattleMap() {
+      if (!battle) return;
+      bctx.imageSmoothingEnabled=false;
+      const rect=battleCanvas.getBoundingClientRect(),w=rect.width,h=rect.height;
+      const cellW=w/BATTLE_COLS,cellH=h/BATTLE_ROWS;
+      const reach=battle.action==='move'&&battle.turn==='player'?getReachableCells():[];
+      const atkRange=(battle.action==='attack'||battle.action==='skill_slash'||battle.action==='skill_spin')&&battle.turn==='player'?getAttackRangeCells():[];
+      const pal={grass:['#4a7f36','#3f7030','#5d9440'],forest:['#2e5c2e','#274f28','#386b34'],
+        ruin:['#8a8578','#7a7568','#9a9588'],mud:['#6b5230','#5c4528','#7a5f38'],rock:['#55504a','#48443f','#655f58']};
+      const palFine={grass:'#6fae4e',forest:'#1f4423',ruin:'#b0aa9a',mud:'#4a6b8a',rock:'#7a756c'};
+      for(let y=0;y<BATTLE_ROWS;y++)for(let x=0;x<BATTLE_COLS;x++){
+        const t=battle.grid[y][x],px0=x*cellW,py0=y*cellH,sub=8;
+        for(let sy=0;sy<sub;sy++)for(let sx=0;sx<sub;sx++){
+          const r=pxHash(x*8+sx,y*8+sy,99);
+          pxRect(bctx,px0+sx*cellW/sub,py0+sy*cellH/sub,cellW/sub+1,cellH/sub+1,r>.93?palFine[t]:pal[t][r<.55?0:r<.85?1:2]);
+        }
+        const cx=px0+cellW/2,base=py0+cellH*.92,sp=Math.max(2,Math.min(cellW,cellH)/16);
+        if(t==='forest'){drawPxSprite(bctx,SPR_PINE,{K:'#122e16',G:'#1f5226',g:'#3f8a3a',T:'#4a2e1a'},cx-cellW*.26,base,sp*1.35);
+          drawPxSprite(bctx,SPR_TREE,{K:'#122e16',G:'#2e6b34',g:'#57a047',T:'#5c3a21'},cx+cellW*.05,base,sp*1.55);
+          drawPxSprite(bctx,SPR_PINE,{K:'#122e16',G:'#276030',g:'#4c9a44',T:'#54341c'},cx+cellW*.32,base,sp*1.1);}
+        else if(t==='rock'){drawPxSprite(bctx,SPR_MTN,{K:'#26262c',W:'#e8eef2',w:'#c9d4de',L:'#8d929c',l:'#767c88',D:'#5c6068',d:'#484c54'},cx-cellW*.08,base,sp*1.5);
+          drawPxSprite(bctx,SPR_MTN,{K:'#26262c',W:'#9aa0a8',w:'#7c828a',L:'#7a7f8a',l:'#64686f',D:'#54585f',d:'#42464c'},cx+cellW*.3,base,sp*.85);}
+        else if(t==='ruin'){pxRect(bctx,px0+cellW*.14,py0+cellH*.3,cellW*.14,cellH*.55,'#b8b2a2');
+          pxRect(bctx,px0+cellW*.14,py0+cellH*.3,cellW*.14,4,'#d8d2c2');
+          pxRect(bctx,px0+cellW*.7,py0+cellH*.48,cellW*.14,cellH*.37,'#a39c8c');
+          pxRect(bctx,px0+cellW*.7,py0+cellH*.48,cellW*.14,4,'#c8c2b2');
+          pxRect(bctx,px0+cellW*.42,py0+cellH*.58,cellW*.11,cellH*.27,'#8f8878');
+          pxRect(bctx,px0+cellW*.16,py0+cellH*.44,3,cellH*.3,'#6e685c');
+          pxRect(bctx,px0+cellW*.34,py0+cellH*.72,cellW*.3,cellH*.12,'#98917f');
+          pxRect(bctx,px0+cellW*.2,py0+cellH*.82,cellW*.18,cellH*.08,'#7c7668');}
+        else if(t==='mud'){pxRect(bctx,px0+cellW*.14,py0+cellH*.52,cellW*.7,cellH*.24,'#4a6b8a');
+          pxRect(bctx,px0+cellW*.26,py0+cellH*.58,cellW*.34,3,'#7fc4e8');
+          pxRect(bctx,px0+cellW*.55,py0+cellH*.24,cellW*.3,cellH*.14,'#41617e');
+          pxRect(bctx,px0+cellW*.62,py0+cellH*.28,cellW*.16,2,'#6fa8cc');}
+        bctx.strokeStyle='rgba(10,8,5,.45)';bctx.lineWidth=1;bctx.strokeRect(px0+.5,py0+.5,cellW-1,cellH-1);
+        const hl=reach.some(c=>c.x===x&&c.y===y)?'rgba(56,145,255,.34)':
+                 atkRange.some(c=>c.x===x&&c.y===y)?'rgba(235,60,50,.36)':null;
+        if(hl){bctx.fillStyle=hl;bctx.fillRect(px0+2,py0+2,cellW-4,cellH-4);
+          bctx.strokeStyle=hl.includes('56,145')?'#a8dcff':'#ffb0a0';bctx.lineWidth=3;
+          const L=Math.min(cellW,cellH)*.28;
+          [[px0+3,py0+3,1,1],[px0+cellW-3,py0+3,-1,1],[px0+3,py0+cellH-3,1,-1],[px0+cellW-3,py0+cellH-3,-1,-1]]
+            .forEach(([cx2,cy2,dx,dy])=>{bctx.beginPath();bctx.moveTo(cx2+dx*L,cy2);bctx.lineTo(cx2,cy2);bctx.lineTo(cx2,cy2+dy*L);bctx.stroke();});}
+      }
+      const unitPx=Math.max(2.2,Math.min(cellW,cellH)/15);
+      const hpBar=(cx,top,bw,ratio,col)=>{pxRect(bctx,cx-bw/2,top,bw,6,'#140e08');
+        const seg=10;for(let i=0;i<seg;i++)if(i/seg<ratio)pxRect(bctx,cx-bw/2+1+i*(bw-2)/seg,top+1,(bw-2)/seg-1,4,col);};
+      battle.enemies.forEach(e=>{if(!e.alive)return;
+        const cx=(e.gx+.5)*cellW,base=(e.gy+.94)*cellH;
+        drawPixelEnemy(bctx,cx,base,unitPx*(e.type==='ogre'||e.type==='darkknight'?1.25:1),e,Math.abs(Math.sin(animTime*2.6+e.gx))*2);
+        hpBar(cx,e.gy*cellH+4,cellW*.72,e.hp/e.maxHp,'#e04848');});
+      const pcx=(battle.player.gx+.5)*cellW,pbase=(battle.player.gy+.94)*cellH;
+      bctx.strokeStyle='#ffe27a';bctx.lineWidth=2;bctx.setLineDash([5,4]);
+      bctx.strokeRect(battle.player.gx*cellW+3,battle.player.gy*cellH+3,cellW-6,cellH-6);bctx.setLineDash([]);
+      drawPixelHero(bctx,pcx,pbase,unitPx*1.15,state.hero.appearance,Math.abs(Math.sin(animTime*3))*2);
+      hpBar(pcx,battle.player.gy*cellH+4,cellW*.72,state.hero.hp/state.hero.maxHp,'#44c283');
+    }
+
+    battleCanvas.addEventListener('click', (e) => {
+      if (!battle || battle.turn !== 'player' || battle.over) return;
+      const rect = battleCanvas.getBoundingClientRect();
+      const gx = Math.floor((e.clientX - rect.left) / (rect.width / BATTLE_COLS));
+      const gy = Math.floor((e.clientY - rect.top) / (rect.height / BATTLE_ROWS));
+      if (gx < 0 || gx >= BATTLE_COLS || gy < 0 || gy >= BATTLE_ROWS) return;
+
+      if (battle.action === 'move') {
+        const reach = getReachableCells();
+        if (reach.some(c => c.x === gx && c.y === gy)) {
+          const cost = getMoveCost(gx, gy);
+          if (gx < battle.player.gx) battle.player.faceDir = -1;
+          else if (gx > battle.player.gx) battle.player.faceDir = 1;
+          battle.player.gx = gx; battle.player.gy = gy;
+          battle.player.ap = Math.max(0, battle.player.ap - cost);
+          addLog(`移動至戰術格 (${gx + 1}, ${gy + 1})。`, 'text-sky-200');
+          if (battle.player.ap <= 0 && !battle.player.hasAttacked) setBattleAction('attack');
+          updateBattleUI();
+        }
+      } else if (battle.action === 'attack' || battle.action === 'skill_slash') {
+        const enemy = battle.enemies.find(en => en.alive && en.gx === gx && en.gy === gy);
+        const atkCells = getAttackRangeCells();
+        if (enemy && atkCells.some(c => c.x === gx && c.y === gy)) {
+          const isSlash = battle.action === 'skill_slash';
+          if (isSlash) state.hero.mp -= 8;
+          const base = state.hero.stats.str * 1.1 + getWeapon().atk + Math.random() * 6;
+          const dmg = Math.floor(isSlash ? base * 1.6 : base);
+          enemy.hp = Math.max(0, enemy.hp - dmg);
+          battle.player.hasAttacked = true;
+          if (enemy.gx < battle.player.gx) battle.player.faceDir = -1;
+          else battle.player.faceDir = 1;
+          addLog(`${isSlash ? '✨ 強力斬擊' : '🗡️ 攻擊'}命中【${enemy.name}】，造成 ${dmg} 傷害！`, 'text-amber-300');
+          if (enemy.hp <= 0) { enemy.alive = false; addLog(`擊倒了【${enemy.name}】！`, 'text-emerald-300'); }
+          checkBattleEnd();
+          updateBattleUI();
+        }
+      }
+    });
+
+    function checkBattleEnd() {
+      if (battle.enemies.every(e => !e.alive)) {
+        battle.over = true;
+        let totGold = 0, totExp = 0, totFame = 0;
+        battle.enemies.forEach(e => { totGold += e.gold; totExp += e.exp; totFame += e.fame; });
+        if (battle.linkedQuest) {
+          totGold += battle.linkedQuest.rewardGold;
+          totFame += battle.linkedQuest.rewardFame;
+          state.activeQuests = state.activeQuests.filter(x => x.id !== battle.linkedQuest.id);
+        }
+        state.hero.gold += totGold;
+        state.hero.fame += totFame;
+        state.hero.exp += totExp;
+
+        let lvMsg = '';
+        while (state.hero.exp >= state.hero.lv * 60) {
+          state.hero.exp -= state.hero.lv * 60;
+          state.hero.lv += 1;
+          state.hero.maxHp += 15; state.hero.hp = state.hero.maxHp;
+          state.hero.maxMp += 6; state.hero.mp = state.hero.maxMp;
+          state.hero.stats.str += 1; state.hero.stats.vit += 1;
+          lvMsg = `<div class="text-amber-300 font-bold">🎉 等級提升至 Lv.${state.hero.lv}！</div>`;
+        }
+
+        addChronicle(`於「${battle.terrainTitle}」戰勝 ${battle.enemies.length} 名敵軍，獲 ${totGold}G 與 ${totFame} 名聲。`);
+        document.getElementById('br-title').textContent = '⚔️ 戰鬥勝利！';
+        document.getElementById('br-details').innerHTML = `
+          <div>戰利品金幣：<strong class="text-amber-300">+${totGold} G</strong></div>
+          <div>獲得經驗：<strong class="text-sky-300">+${totExp} EXP</strong></div>
+          <div>獲得名聲：<strong class="text-emerald-300">+${totFame}</strong></div>
+          ${battle.linkedQuest ? `<div class="text-emerald-300">✅ 完成委託：${battle.linkedQuest.title}</div>` : ''}
+          ${lvMsg}`;
+        document.getElementById('battle-result-overlay').classList.remove('hidden');
+        return true;
+      }
+      if (state.hero.hp <= 0) {
+        battle.over = true;
+        state.hero.hp = 20;
+        const lost = Math.min(state.hero.gold, Math.floor(state.hero.gold * 0.2));
+        state.hero.gold -= lost;
+        document.getElementById('br-title').textContent = '💀 戰鬥敗北';
+        document.getElementById('br-details').innerHTML = `<div>你負傷撤回城鎮，損失了 <strong class="text-rose-400">${lost} G</strong>。</div>`;
+        document.getElementById('battle-result-overlay').classList.remove('hidden');
+        return true;
+      }
+      return false;
+    }
+
+    function enemyTurnSequence() {
+      if (!battle || battle.over) return;
+      battle.turn = 'enemy';
+      updateBattleUI();
+
+      setTimeout(() => {
+        if (!battle || battle.over) return;
+        const p = battle.player;
+        battle.enemies.forEach(e => {
+          if (!e.alive) return;
+          let steps = e.move;
+          while (steps > 0 && Math.abs(e.gx - p.gx) + Math.abs(e.gy - p.gy) > e.range) {
+            const dx = Math.sign(p.gx - e.gx), dy = Math.sign(p.gy - e.gy);
+            const tryX = e.gx + dx, tryY = e.gy + dy;
+            if (dx !== 0 && battle.grid[e.gy][tryX] !== 'rock' && !(tryX === p.gx && e.gy === p.gy) && !battle.enemies.some(o => o.alive && o.id !== e.id && o.gx === tryX && o.gy === e.gy)) {
+              e.gx = tryX;
+            } else if (dy !== 0 && battle.grid[tryY][e.gx] !== 'rock' && !(e.gx === p.gx && tryY === p.gy) && !battle.enemies.some(o => o.alive && o.id !== e.id && o.gx === e.gx && o.gy === tryY)) {
+              e.gy = tryY;
+            }
+            steps--;
+          }
+          if (Math.abs(e.gx - p.gx) + Math.abs(e.gy - p.gy) <= e.range) {
+            const forestDef = battle.grid[p.gy][p.gx] === 'forest' ? 4 : 0;
+            const dmg = Math.max(2, e.atk - Math.floor(state.hero.stats.vit * 0.25) - forestDef + Math.floor(Math.random() * 4));
+            state.hero.hp = Math.max(0, state.hero.hp - dmg);
+            addLog(`${e.name} 攻擊了你，造成 ${dmg} 點傷害${forestDef ? '（森林減傷）' : ''}！`, 'text-rose-300');
+          }
+        });
+        if (!checkBattleEnd()) {
+          battle.turn = 'player';
+          battle.player.ap = battle.player.maxAp;
+          battle.player.hasAttacked = false;
+          setBattleAction('move');
+          updateBattleUI();
+        }
+      }, 420);
+    }
+
+    // 戰鬥按鈕事件
+    document.getElementById('bt-btn-move').addEventListener('click', () => setBattleAction('move'));
+    document.getElementById('bt-btn-attack').addEventListener('click', () => setBattleAction('attack'));
+    document.getElementById('bt-btn-skill-slash').addEventListener('click', () => setBattleAction('skill_slash'));
+    document.getElementById('bt-btn-skill-spin').addEventListener('click', () => {
+      if (!battle || battle.player.hasAttacked || state.hero.mp < 12) return;
+      state.hero.mp -= 12;
+      battle.player.hasAttacked = true;
+      let hits = 0;
+      battle.enemies.forEach(e => {
+        if (e.alive && Math.abs(e.gx - battle.player.gx) + Math.abs(e.gy - battle.player.gy) <= 1) {
+          const dmg = Math.floor((state.hero.stats.str + getWeapon().atk) * 1.2 + Math.random() * 6);
+          e.hp = Math.max(0, e.hp - dmg);
+          if (e.hp <= 0) e.alive = false;
+          hits++;
+        }
+      });
+      addLog(`🌀 施放旋風斬，命中周圍 ${hits} 名敵人！`, 'text-amber-300');
+      checkBattleEnd(); updateBattleUI();
+    });
+    document.getElementById('bt-btn-skill-heal').addEventListener('click', () => {
+      if (!battle || state.hero.mp < 10) return;
+      state.hero.mp -= 10;
+      state.hero.hp = Math.min(state.hero.maxHp, state.hero.hp + 45);
+      addLog('💚 施放治療術，恢復 45 點生命！', 'text-emerald-300');
+      updateBattleUI();
+    });
+    document.getElementById('bt-btn-potion').addEventListener('click', () => {
+      if (!battle || state.hero.potions <= 0) return;
+      state.hero.potions -= 1;
+      state.hero.hp = Math.min(state.hero.maxHp, state.hero.hp + 60);
+      addLog('🧪 喝下恢復藥水，生命恢復 60！', 'text-emerald-300');
+      updateBattleUI();
+    });
+    document.getElementById('bt-btn-endturn').addEventListener('click', () => {
+      if (battle && battle.turn === 'player' && !battle.over) enemyTurnSequence();
+    });
+    document.getElementById('bt-btn-flee').addEventListener('click', () => {
+      if (!battle || battle.over) return;
+      if (Math.random() < 0.65) {
+        addLog('你成功撤退并返回大陸地圖！', 'text-stone-300');
+        exitBattleView(); renderAll();
+      } else {
+        addLog('撤退失敗，敵軍展開追擊！', 'text-rose-400');
+        enemyTurnSequence();
+      }
+    });
+    document.getElementById('btn-battle-confirm').addEventListener('click', () => {
+      exitBattleView(); renderAll();
+    });
+    document.getElementById('btn-quick-battle').addEventListener('click', () => {
+      if (battle) return;
+      enterBattleMode(`${getCurrentNode().name} 附近荒野`, null);
+    });
+
+    // =========================================================
+    // 8. 角色介面與「角色外型自訂」分頁渲染
+    // =========================================================
+    function renderAll() {
+      document.getElementById('ui-date').textContent = formatDate(state.day);
+      document.getElementById('ui-seed').textContent = state.world.seed;
+      document.getElementById('ui-generation').textContent = `第 ${state.generation} 代冒險者`;
+      const cur = getCurrentNode();
+      document.getElementById('ui-loc-icon').textContent = cur.isRuin ? '☠️' : '🏰';
+      document.getElementById('ui-loc-name').textContent = cur.name;
+      document.getElementById('ui-loc-type').textContent = cur.isRuin ? '遺跡/迷宮' : '自由城鎮';
+      document.getElementById('ui-loc-desc').textContent = cur.desc;
+      document.getElementById('ui-loc-security').textContent = cur.security;
+      document.getElementById('ui-loc-price').textContent = `${Math.round(cur.priceIndex * 100)}%`;
+      document.getElementById('ui-loc-specialty').textContent = cur.specialtyName;
+      renderHero();
+      renderTab();
+      renderLogs();
+      if (!battle) resizeWorldCanvas();
+    }
+
+    function renderHero() {
+      const h = state.hero;
+      document.getElementById('ui-hero-name').textContent = h.name;
+      document.getElementById('ui-hero-age').textContent = h.age;
+      document.getElementById('ui-hero-lv').textContent = h.lv;
+      document.getElementById('ui-hero-fame').textContent = h.fame;
+      document.getElementById('ui-hero-food').textContent = h.food;
+      document.getElementById('ui-hero-weapon').textContent = getWeapon().name;
+      document.getElementById('ui-hero-gold').textContent = h.gold;
+      document.getElementById('ui-hp-text').textContent = `${h.hp} / ${h.maxHp}`;
+      document.getElementById('ui-hp-bar').style.width = `${(h.hp / h.maxHp) * 100}%`;
+      document.getElementById('ui-mp-text').textContent = `${h.mp} / ${h.maxMp}`;
+      document.getElementById('ui-mp-bar').style.width = `${(h.mp / h.maxMp) * 100}%`;
+      document.getElementById('ui-stat-str').textContent = h.stats.str;
+      document.getElementById('ui-stat-agi').textContent = h.stats.agi;
+      document.getElementById('ui-stat-vit').textContent = h.stats.vit;
+      document.getElementById('ui-stat-int').textContent = h.stats.int;
+      document.getElementById('ui-stat-cha').textContent = h.stats.cha;
+    }
+
+    function renderLogs() {
+      document.getElementById('ui-log').innerHTML = state.logs.map(l =>
+        `<div class="${l.cls}"><span class="text-stone-500">[D${l.day}]</span> ${l.msg}</div>`
+      ).join('');
+    }
+
+    function renderTab() {
+      const container = document.getElementById('tab-content');
+      const cur = getCurrentNode();
+
+      if (activeTab === 'appearance') {
+        const app = state.hero.appearance;
+        const swatches = (arr, key) => arr.map(col =>
+          `<button onclick="setApp('${key}','${col}')" class="w-6 h-6 rounded-full border-2 ${app[key] === col ? 'border-amber-300 scale-110' : 'border-stone-700'}" style="background:${col}"></button>`
+        ).join('');
+
+        container.innerHTML = `
+          <div class="space-y-3 text-xs">
+            <div class="flex items-center gap-3 bg-stone-950/75 p-2.5 rounded-xl border border-stone-700/80">
+              <canvas id="creator-preview-canvas" width="220" height="320" class="w-28 h-40 rounded-lg bg-gradient-to-b from-stone-900 to-stone-950 border border-amber-500/50 shrink-0 shadow-inner"></canvas>
+              <div class="space-y-1.5 flex-1">
+                <div class="font-bold text-amber-300">像素紙娃娃預覽</div>
+                <div class="text-[11px] text-stone-400">低解析繪製後放大、關閉平滑的像素呈現，同步套用至頭像；世界地圖與戰鬥地圖使用像素小人棋子。</div>
+                <div class="flex flex-wrap gap-1 pt-1">
+                  ${BODY_TYPES.map(bt => `<button onclick="setApp('gender','${bt.id}')" class="fantasy-btn rounded px-2 py-1 ${app.gender === bt.id ? 'tab-active' : ''}">${bt.name}</button>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-amber-200 font-semibold mb-1">髮型</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${HAIR_STYLES.map(h => `<button onclick="setApp('hairStyle','${h.id}')" class="fantasy-btn rounded py-1 ${app.hairStyle === h.id ? 'tab-active' : ''}">${h.name}</button>`).join('')}
+              </div>
+            </div>
+
+            <div>
+              <div class="text-amber-200 font-semibold mb-1">職業裝束</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                ${OUTFIT_STYLES.map(o => `<button onclick="setApp('outfit','${o.id}')" class="fantasy-btn rounded py-1 ${app.outfit === o.id ? 'tab-active' : ''}">${o.name}</button>`).join('')}
+              </div>
+            </div>
+
+            <div>
+              <div class="text-amber-200 font-semibold mb-1">武器外觀（同步影響戰鬥射程）</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${WEAPONS.map(w => `<button onclick="setWeaponApp('${w.id}')" class="fantasy-btn rounded py-1 ${app.weapon === w.id ? 'tab-active' : ''}">${w.name}(${w.range}格)</button>`).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><div class="text-stone-300 mb-1">髮色</div><div class="flex flex-wrap gap-1.5">${swatches(HAIR_COLORS, 'hairColor')}</div></div>
+              <div><div class="text-stone-300 mb-1">披風色</div><div class="flex flex-wrap gap-1.5">${swatches(CLOAK_COLORS, 'cloakColor')}</div></div>
+              <div><div class="text-stone-300 mb-1">膚色</div><div class="flex flex-wrap gap-1.5">${swatches(SKIN_COLORS, 'skinColor')}</div></div>
+              <div><div class="text-stone-300 mb-1">瞳色</div><div class="flex flex-wrap gap-1.5">${swatches(EYE_COLORS, 'eyeColor')}</div></div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (activeTab === 'tavern') {
+        if (cur.isRuin) { container.innerHTML = `<div class="text-xs text-stone-400 text-center py-8">遺跡中沒有酒館與公會。</div>`; return; }
+        const qHtml = cur.tavernQuests.map(q => {
+          const taken = state.activeQuests.some(aq => aq.id === q.id);
+          return `<div class="bg-stone-900/80 border border-stone-700/80 rounded-lg p-2.5 flex items-center justify-between gap-2">
+            <div><div class="text-xs font-bold text-amber-200">${q.title}</div><div class="text-[11px] text-stone-400">${q.desc}</div><div class="text-[11px] text-emerald-300 mt-0.5">賞金 ${q.rewardGold}G｜名聲 +${q.rewardFame}</div></div>
+            <button onclick="acceptQuest('${q.id}')" ${taken ? 'disabled' : ''} class="fantasy-btn rounded-lg px-3 py-1.5 text-xs shrink-0">${taken ? '已接取' : '接取'}</button>
+          </div>`;
+        }).join('');
+        container.innerHTML = `<div class="flex justify-between mb-2"><span class="text-xs font-semibold text-amber-200">冒險者公會委託板</span><button onclick="refreshQuests()" class="text-[11px] text-sky-300 hover:underline">刷新 (5G)</button></div><div class="space-y-2">${qHtml}</div>`;
+      }
+
+      if (activeTab === 'market') {
+        if (cur.isRuin) { container.innerHTML = `<div class="text-xs text-stone-400 text-center py-8">遺跡中沒有商人。</div>`; return; }
+        const goodsHtml = SPECIALTIES.map(spec => {
+          const price = getTradePrice(cur, spec), owned = state.hero.cargo[spec.id] || 0;
+          return `<div class="bg-stone-900/80 border border-stone-700/70 rounded-lg px-2.5 py-2 flex items-center justify-between text-xs">
+            <div><span class="font-semibold text-stone-200">${spec.icon} ${spec.name}</span>${cur.specialtyId === spec.id ? '<span class="ml-1 text-[10px] text-emerald-400">[特產]</span>' : ''}<div class="text-[11px] text-stone-400">市價:<strong class="text-amber-300">${price}G</strong>｜持有:${owned}</div></div>
+            <div class="flex gap-1.5"><button onclick="buyTrade('${spec.id}')" class="fantasy-btn rounded px-2 py-1 text-[11px]">買1</button><button onclick="sellTrade('${spec.id}')" ${owned <= 0 ? 'disabled' : ''} class="fantasy-btn rounded px-2 py-1 text-[11px]">賣1</button></div>
+          </div>`;
+        }).join('');
+        container.innerHTML = `<div class="space-y-3"><div class="grid grid-cols-2 gap-2"><button onclick="buySupply('food')" class="fantasy-btn rounded-lg py-2 text-xs">🍞 糧食+5 (20G)</button><button onclick="buySupply('potion')" class="fantasy-btn rounded-lg py-2 text-xs">🧪 藥水+1 (35G)</button></div><div class="space-y-1.5">${goodsHtml}</div></div>`;
+      }
+
+      if (activeTab === 'inn') {
+        container.innerHTML = `<div class="space-y-2.5">
+          <div class="bg-stone-900/80 border border-stone-700/80 rounded-lg p-3 flex items-center justify-between"><div><div class="text-xs font-bold text-amber-200">🛏️ 旅店休息一晚</div><div class="text-[11px] text-stone-400">完全恢復 HP/MP（15G / 1天）</div></div><button onclick="restAtInn()" class="fantasy-btn-gold rounded-lg px-3 py-1.5 text-xs">休息</button></div>
+          <div class="bg-stone-900/80 border border-stone-700/80 rounded-lg p-3 flex items-center justify-between"><div><div class="text-xs font-bold text-amber-200">🏋️ 訓練場鍛鍊</div><div class="text-[11px] text-stone-400">力+1、體+1、HP上限+10（60G / 5天）</div></div><button onclick="trainHero()" class="fantasy-btn rounded-lg px-3 py-1.5 text-xs">鍛鍊</button></div>
+          <div class="bg-stone-900/80 border border-stone-700/80 rounded-lg p-3 flex items-center justify-between"><div><div class="text-xs font-bold text-emerald-300">👑 隱退與世代傳承</div><div class="text-[11px] text-stone-400">保留外型並將事蹟寫入《卡拉蒙之書》傳承給下一代</div></div><button onclick="retireAndInherit()" class="fantasy-btn rounded-lg px-3 py-1.5 text-xs border-emerald-600/60 text-emerald-300">傳承</button></div>
+        </div>`;
+      }
+
+      if (activeTab === 'quests') {
+        if (!state.activeQuests.length) { container.innerHTML = `<div class="text-xs text-stone-400 text-center py-8">目前無進行中的委託。</div>`; return; }
+        container.innerHTML = `<div class="space-y-2">` + state.activeQuests.map(q => `<div class="bg-stone-900/80 border border-amber-700/50 rounded-lg p-2.5"><div class="text-xs font-bold text-amber-200">${q.title}</div><div class="text-[11px] text-stone-300 mt-0.5">${q.desc}</div></div>`).join('') + `</div>`;
+      }
+
+      if (activeTab === 'book') {
+        container.innerHTML = `<div class="text-xs font-semibold text-amber-300 mb-2">📖 《卡拉蒙之書》歷代編年史</div><div class="space-y-1.5 text-xs font-serif text-stone-200">${state.chronicle.map(c => `<div class="bg-stone-950/70 border-l-2 border-amber-500/70 px-2.5 py-1.5 rounded-r">${c}</div>`).join('')}</div>`;
+      }
+    }
+
+    // 外型與設施互動函式
+    window.setApp = (key, val) => { state.hero.appearance[key] = val; renderTab(); };
+    window.setWeaponApp = (wId) => { state.hero.appearance.weapon = wId; state.hero.weaponId = wId; renderHero(); renderTab(); };
+    window.acceptQuest = (id) => {
+      const q = getCurrentNode().tavernQuests.find(x => x.id === id);
+      if (!q) return; state.activeQuests.push({ ...q }); addLog(`接下委託：【${q.title}】。`, 'text-amber-200'); renderTab();
+    };
+    window.refreshQuests = () => {
+      if (state.hero.gold < 5) return showToast('金幣不足！');
+      state.hero.gold -= 5;
+      getCurrentNode().tavernQuests = createQuestsForTown(Math.random, getCurrentNode(), state.world.nodes);
+      renderAll();
+    };
+    window.buySupply = (type) => {
+      if (type === 'food') { if (state.hero.gold < 20) return showToast('金幣不足！'); state.hero.gold -= 20; state.hero.food += 5; }
+      else { if (state.hero.gold < 35) return showToast('金幣不足！'); state.hero.gold -= 35; state.hero.potions += 1; }
+      renderHero();
+    };
+    window.buyTrade = (id) => {
+      const spec = SPECIALTIES.find(s => s.id === id), price = getTradePrice(getCurrentNode(), spec);
+      if (state.hero.gold < price) return showToast('金幣不足！');
+      state.hero.gold -= price; state.hero.cargo[id] = (state.hero.cargo[id] || 0) + 1;
+      renderHero(); renderTab();
+    };
+    window.sellTrade = (id) => {
+      if ((state.hero.cargo[id] || 0) <= 0) return;
+      const spec = SPECIALTIES.find(s => s.id === id), price = getTradePrice(getCurrentNode(), spec);
+      state.hero.cargo[id] -= 1; state.hero.gold += price;
+      renderHero(); renderTab();
+    };
+    window.restAtInn = () => {
+      if (state.hero.gold < 15) return showToast('金幣不足！');
+      state.hero.gold -= 15; state.hero.hp = state.hero.maxHp; state.hero.mp = state.hero.maxMp; advanceDays(1); renderAll();
+    };
+    window.trainHero = () => {
+      if (state.hero.gold < 60) return showToast('金幣不足！');
+      state.hero.gold -= 60; advanceDays(5); state.hero.stats.str += 1; state.hero.stats.vit += 1;
+      state.hero.maxHp += 10; state.hero.hp = state.hero.maxHp; renderAll();
+    };
+    window.retireAndInherit = () => {
+      addChronicle(`第 ${state.generation} 代【${state.hero.name}】光榮隱退，留下名聲 ${state.hero.fame}。`);
+      createNewGame(state.world.seed, {
+        world: state.world, day: state.day + 30, generation: state.generation,
+        gold: state.hero.gold, fame: state.hero.fame, chronicle: state.chronicle,
+        appearance: state.hero.appearance
+      });
+      showToast('已開啟下一代傳承！');
+    };
+
+    // =========================================================
+    // 9. 存檔 / 讀檔 / JSON 匯出匯入
+    // =========================================================
+    function openSaveModal() {
+      const list = document.getElementById('save-slots-list');
+      list.innerHTML = [1, 2, 3].map(slot => {
+        const raw = localStorage.getItem(SAVE_PREFIX + slot);
+        let meta = `<div class="text-xs text-stone-400">空白存檔欄位</div>`;
+        if (raw) {
+          try {
+            const d = JSON.parse(raw);
+            meta = `<div class="text-xs text-amber-200 font-semibold">第 ${d.generation} 代 ${d.hero.name}｜Lv.${d.hero.lv}</div>
+                    <div class="text-[11px] text-stone-300">${formatDate(d.day)}｜${d.hero.gold}G｜種子 ${d.world.seed}</div>`;
+          } catch (e) {}
+        }
+        return `<div class="bg-stone-900/90 border border-stone-700 rounded-lg p-3 flex items-center justify-between gap-2">
+          <div><div class="text-[11px] text-stone-400">存檔槽位 ${slot}</div>${meta}</div>
+          <div class="flex gap-1.5">
+            <button onclick="saveToSlot(${slot})" class="fantasy-btn-gold rounded px-3 py-1.5 text-xs">儲存</button>
+            <button onclick="loadFromSlot(${slot})" ${raw ? '' : 'disabled'} class="fantasy-btn rounded px-3 py-1.5 text-xs">讀取</button>
+          </div></div>`;
+      }).join('');
+      document.getElementById('modal-save').classList.remove('hidden');
+    }
+    window.saveToSlot = (slot) => {
+      try { localStorage.setItem(SAVE_PREFIX + slot, JSON.stringify(state)); showToast(`已儲存至槽位 ${slot}！`); openSaveModal(); }
+      catch (e) { showToast('存檔失敗'); }
+    };
+    window.loadFromSlot = (slot) => {
+      const raw = localStorage.getItem(SAVE_PREFIX + slot);
+      if (!raw) return;
+      try {
+        state = JSON.parse(raw);
+        if (!state.hero.appearance) state.hero.appearance = defaultAppearance();
+        document.getElementById('modal-save').classList.add('hidden');
+        exitBattleView(); renderAll(); showToast(`已讀取存檔槽位 ${slot}！`);
+      } catch (e) { showToast('存檔資料損毀'); }
+    };
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `calamon_book_seed_${state.world.seed}.json`; a.click(); URL.revokeObjectURL(url);
+    });
+    document.getElementById('input-import-json').addEventListener('change', (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const loaded = JSON.parse(ev.target.result);
+          if (!loaded.world || !loaded.hero) throw new Error();
+          state = loaded; if (!state.hero.appearance) state.hero.appearance = defaultAppearance();
+          exitBattleView(); renderAll(); showToast('JSON 存檔匯入成功！');
+        } catch (err) { showToast('無效的存檔檔案'); }
+      };
+      reader.readAsText(file); e.target.value = '';
+    });
+
+    // =========================================================
+    // 10. 主動畫迴圈（驅動呼吸待機動畫與地圖即時更新）
+    // =========================================================
+    function mainLoop(ts) {
+      animTime = ts * 0.001;
+      if (state) {
+        // 1. 狀態欄頭像
+        const pCanvas = document.getElementById('portrait-canvas');
+        if (pCanvas) {
+          drawPixelatedHero(pCanvas, state.hero.appearance, animTime, 48, 48, 0.92);
+        }
+        // 2. 外型編輯器大預覽
+        const cCanvas = document.getElementById('creator-preview-canvas');
+        if (cCanvas) {
+          drawPixelatedHero(cCanvas, state.hero.appearance, animTime, 55, 80, 1.0);
+        }
+        // 3. 世界地圖 or 戰鬥地圖
+        if (battle) {
+          drawBattleMap();
+        } else {
+          const rect = worldCanvas.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) drawWorldMap(rect.width, rect.height);
+        }
+      }
+      requestAnimationFrame(mainLoop);
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active'));
+        btn.classList.add('tab-active');
+        activeTab = btn.dataset.tab;
+        renderTab();
+      });
+    });
+
+    document.getElementById('btn-open-save').addEventListener('click', openSaveModal);
+    document.getElementById('btn-close-save').addEventListener('click', () => document.getElementById('modal-save').classList.add('hidden'));
+    document.getElementById('btn-new-world').addEventListener('click', () => { createNewGame(); showToast(`已生成新大陸（種子：${state.world.seed}）`); });
+
+    window.addEventListener('resize', () => { resizeWorldCanvas(); resizeBattleCanvas(); });
+
+    window.onload = function () {
+      createNewGame();
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>
