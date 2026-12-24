@@ -91,7 +91,7 @@
     ::-webkit-scrollbar-thumb { background: #4a3a2a; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #70583f; }
 
-    #world-canvas, #battle-canvas {
+    #world-canvas, #battle-canvas, #town-canvas {
       display: block;
       width: 100%;
       height: 100%;
@@ -167,6 +167,7 @@
       <div id="view-world" class="fantasy-panel rounded-xl p-2 flex flex-col flex-1 relative overflow-hidden">
         <div class="flex flex-wrap items-center justify-between px-2 pb-2 text-xs text-stone-300 border-b border-stone-700/60 mb-2 gap-2">
           <span class="font-semibold text-amber-200/90">🌍 卡拉蒙大陸輿圖（點擊亮起的相鄰節點移動）</span>
+          <button id="btn-enter-town" class="fantasy-btn-gold rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold">🏘️ 進入城鎮</button>
           <div class="flex items-center gap-3">
             <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span> 當前位置</span>
             <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span> 可移動城鎮</span>
@@ -225,6 +226,24 @@
           </div>
         </div>
         <div id="battle-hint" class="text-[11px] text-amber-200/90 mt-1.5 px-1">提示：點擊藍色高亮格子移動，或點擊紅色格子攻擊敵人。</div>
+      </div>
+
+      <!-- 視窗 C：城鎮內部冒險 -->
+      <div id="view-town" class="hidden fantasy-panel rounded-xl p-2.5 flex flex-col flex-1 relative overflow-hidden border-emerald-700/60">
+        <div class="flex flex-wrap items-center justify-between px-1 pb-2 text-xs border-b border-stone-700/70 mb-2 gap-2">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-emerald-300 text-sm">🏘️ <span id="town-name">城鎮</span></span>
+            <span id="town-sub" class="text-stone-400"></span>
+          </div>
+          <div class="flex gap-1.5">
+            <button id="btn-town-interact" class="fantasy-btn rounded-lg px-3 py-1.5 text-xs font-semibold">🚪 互動 (E)</button>
+            <button id="btn-exit-town" class="fantasy-btn-gold rounded-lg px-3 py-1.5 text-xs">🚶 離開城鎮</button>
+          </div>
+        </div>
+        <div id="town-container" class="relative flex-1 w-full min-h-[360px] rounded-lg overflow-hidden border border-emerald-900/50 bg-[#2e4a2a]">
+          <canvas id="town-canvas"></canvas>
+        </div>
+        <div class="text-[11px] text-amber-200/90 mt-1.5 px-1">操作：方向鍵 / WASD 或點擊地面移動；點建築會自動走到門口開啟功能；靠近建築或居民按 E 互動；走到下方城門或按「離開城鎮」回到大陸。</div>
       </div>
 
       <!-- 當前所在城鎮／節點摘要列 -->
@@ -1540,7 +1559,7 @@ const SPR_TOWN=[
           <div>治安：${node.security} | 物價：${Math.round(node.priceIndex * 100)}%</div>
           <div>特產：${node.specialtyName}</div>
           <div class="${canMove ? 'text-emerald-300 font-semibold' : node.id === cur.id ? 'text-amber-300' : 'text-stone-400'}">
-            ${node.id === cur.id ? '📍 你目前在此處' : canMove ? '👉 點擊移動（消耗 2 天與 2 糧食）' : '未與當前位置直連'}
+            ${node.id === cur.id ? (node.isRuin ? '📍 你目前在此處' : '🏘️ 點擊進入城鎮') : canMove ? '👉 點擊移動（消耗 2 天與 2 糧食）' : '未與當前位置直連'}
           </div>`;
         const rect = document.getElementById('map-container').getBoundingClientRect();
         tt.style.left = `${Math.min(e.clientX - rect.left + 14, rect.width - 210)}px`;
@@ -1562,7 +1581,7 @@ const SPR_TOWN=[
       const node = getNodeAt(e.clientX, e.clientY);
       if (!node) return;
       const cur = getCurrentNode();
-      if (node.id === cur.id) return;
+      if (node.id === cur.id) { if (!cur.isRuin) enterTown(); return; }
       if (!cur.neighbors.includes(node.id)) return showToast('只能移動到與當前位置有道路相連的節點！');
       travelTo(node);
     });
@@ -1656,6 +1675,8 @@ const SPR_TOWN=[
         over: false
       };
 
+      town = null;
+      document.getElementById('view-town').classList.add('hidden');
       document.getElementById('view-world').classList.add('hidden');
       document.getElementById('view-battle').classList.remove('hidden');
       document.getElementById('battle-result-overlay').classList.add('hidden');
@@ -1669,6 +1690,8 @@ const SPR_TOWN=[
 
     function exitBattleView() {
       battle = null;
+      town = null;
+      document.getElementById('view-town').classList.add('hidden');
       document.getElementById('view-battle').classList.add('hidden');
       document.getElementById('view-world').classList.remove('hidden');
       document.getElementById('ui-mode-badge').textContent = '大陸探索中';
@@ -1984,9 +2007,465 @@ const SPR_TOWN=[
       exitBattleView(); renderAll();
     });
     document.getElementById('btn-quick-battle').addEventListener('click', () => {
-      if (battle) return;
+      if (battle || town) return;
       enterBattleMode(`${getCurrentNode().name} 附近荒野`, null);
     });
+
+    // =========================================================
+    // 7.5 城鎮內部冒險模式 (Town Interior Mode)
+    //     邏輯座標 960x600；靜態場景預渲染快取，動態只畫 NPC/主角/噴泉
+    // =========================================================
+    const TOWN_W = 960, TOWN_H = 600;
+    let town = null; // { node, buildings, npcs, player:{x,y,tx,ty,moving,pending}, palette, staticCanvas, lastTs }
+    const townKeys = {};
+    const townCanvas = document.getElementById('town-canvas');
+    const tctx = townCanvas.getContext('2d');
+
+    function townHash(n) { let t = Math.imul(n ^ (n >>> 15), 2246822519); t = Math.imul(t ^ (t >>> 13), 3266489917); return ((t ^ (t >>> 16)) >>> 0) / 4294967296; }
+
+    function buildTownLayout(node) {
+      const rng = createRNG((state.world.seed * 7919 + node.id * 104729) >>> 0);
+      const roofPalettes = [
+        { roof: '#a83c32', roofDark: '#7c2a22', wall: '#e6d3ae', trim: '#6b4a2c' },
+        { roof: '#345a8a', roofDark: '#24405f', wall: '#e8ddc4', trim: '#5a4630' },
+        { roof: '#35664b', roofDark: '#244a35', wall: '#ead9b8', trim: '#63482a' },
+        { roof: '#7a4a86', roofDark: '#57335f', wall: '#e4d6c2', trim: '#5c4030' },
+        { roof: '#b06a28', roofDark: '#7f4c1a', wall: '#ecd8ae', trim: '#6b4a2c' }
+      ];
+      const pal = roofPalettes[Math.floor(rng() * roofPalettes.length)];
+      const flip = rng() < 0.5; // 部分城鎮左右鏡像佈局
+      const fx = (x, w) => flip ? TOWN_W - x - w : x;
+      const isCapital = node.id === 0;
+      const B = (id, name, x, y, w, h, tab, kind) => ({ id, name, x: fx(x, w), y, w, h, tab: tab || null, kind: kind || 'house',
+        doorX: fx(x, w) + w / 2, doorY: y + h + 14, roof: roofPalettes[Math.floor(rng() * roofPalettes.length)] });
+      const buildings = [
+        B('castle', isCapital ? '城主府' : '領主宅邸', 390, 34, 180, 104, null, 'castle'),
+        B('tavern', '酒館', 55, 68, 175, 112, 'tavern'),
+        B('temple', '寺院', 258, 68, 118, 112, null, 'temple'),
+        B('guild', '公會', 730, 68, 175, 112, 'quests'),
+        B('market', '商店', 55, 388, 175, 112, 'market'),
+        B('inn', '旅店', 730, 388, 175, 112, 'inn'),
+        B('house1', '民房', 258, 396, 118, 96, null),
+        B('house2', '民房', 584, 396, 118, 96, null),
+        B('house3', '民房', 584, 68, 118, 112, null)
+      ];
+      // NPC：外觀依種子確定，站位在街道上
+      const npcNames = ['商人', '衛兵', '吟遊詩人', '農婦', '學徒', '老者', '旅人'];
+      const spots = [[330, 262], [640, 262], [480, 428], [180, 330], [790, 330], [480, 205], [300, 470]];
+      const npcs = spots.map((s, i) => ({
+        name: npcNames[i % npcNames.length], x: s[0], y: s[1], tx: s[0], ty: s[1], wait: rng() * 3,
+        app: { hairStyle: 'short', hairColor: HAIR_COLORS[Math.floor(rng() * HAIR_COLORS.length)],
+          skinColor: SKIN_COLORS[Math.floor(rng() * SKIN_COLORS.length)],
+          outfit: OUTFIT_STYLES[Math.floor(rng() * OUTFIT_STYLES.length)].id, weapon: 'sword' }
+      }));
+      const trees = [];
+      for (let i = 0; i < 26; i++) trees.push({ x: 36 + rng() * (TOWN_W - 72), y: 40 + rng() * (TOWN_H - 110), s: 0.8 + rng() * 0.7 });
+      return { pal, buildings, npcs, trees, isCapital };
+    }
+
+    function townCollides(x, y) {
+      const r = 11;
+      if (x < 30 + r || x > TOWN_W - 30 - r || y < 34 + r) return true;
+      if (y > TOWN_H - 26 - r && !(x > 438 && x < 522)) return true; // 城門缺口
+      for (const b of town.buildings) {
+        if (x > b.x - r && x < b.x + b.w + r && y > b.y + 18 && y < b.y + b.h + r) return true;
+      }
+      if (Math.hypot(x - 480, y - 322) < 52 + r) return true; // 噴泉
+      return false;
+    }
+
+    function enterTown() {
+      const node = getCurrentNode();
+      if (!node || node.isRuin || battle) return;
+      const layout = buildTownLayout(node);
+      town = { node, buildings: layout.buildings, npcs: layout.npcs, trees: layout.trees, pal: layout.pal,
+        isCapital: layout.isCapital, staticCanvas: null, lastTs: 0, lastTempleDay: -1,
+        player: { x: 480, y: 528, tx: null, ty: null, pending: null, moving: false, walkPhase: 0 } };
+      document.getElementById('view-world').classList.add('hidden');
+      document.getElementById('view-battle').classList.add('hidden');
+      document.getElementById('view-town').classList.remove('hidden');
+      document.getElementById('town-name').textContent = node.name;
+      document.getElementById('town-sub').textContent = `治安 ${node.security}｜物價 ${Math.round(node.priceIndex * 100)}%｜特產 ${node.specialtyName}`;
+      document.getElementById('ui-mode-badge').textContent = '🏘️ 城鎮內探索中';
+      document.getElementById('ui-mode-badge').className = 'px-2 py-0.2 rounded bg-emerald-900/70 text-emerald-200 border border-emerald-500/50';
+      resizeTownCanvas();
+      addLog(`進入【${node.name}】城內。方向鍵/WASD 或點擊地面移動，靠近建築按 E 互動。`, 'text-emerald-300');
+      showToast(`🏘️ 進入 ${node.name}：點建築或走到門口按 E`);
+    }
+
+    function exitTown() {
+      if (!town) return;
+      const name = town.node.name;
+      town = null;
+      document.getElementById('view-town').classList.add('hidden');
+      document.getElementById('view-world').classList.remove('hidden');
+      document.getElementById('ui-mode-badge').textContent = '大陸探索中';
+      document.getElementById('ui-mode-badge').className = 'px-2 py-0.2 rounded bg-amber-900/60 text-amber-200 border border-amber-500/40';
+      resizeWorldCanvas();
+      addLog(`離開【${name}】，回到大陸地圖。`, 'text-stone-300');
+    }
+
+    function resizeTownCanvas() {
+      const container = document.getElementById('town-container');
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) { townCanvas.width = rect.width; townCanvas.height = rect.height; }
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('tab-active', b.dataset.tab === tab));
+      renderTab();
+      const btn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
+      if (btn && btn.scrollIntoView) btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function interactBuilding(b) {
+      if (!b) return;
+      const node = town.node;
+      if (b.tab) {
+        switchTab(b.tab);
+        const label = { tavern: '酒館委託板', market: '商店', inn: '旅店', quests: '公會任務' }[b.tab] || b.name;
+        showToast(`🚪 進入${b.name}：已開啟右側「${label}」`);
+        addLog(`走進【${node.name}】的${b.name}。`, 'text-amber-200');
+        return;
+      }
+      if (b.id === 'temple') {
+        if (town.lastTempleDay === state.day) return showToast('🕯️ 今天已經祈禱過了，明天再來吧。');
+        if (state.hero.gold < 20) return showToast('金幣不足，寺院祈禱需要 20G。');
+        state.hero.gold -= 20; town.lastTempleDay = state.day;
+        state.hero.hp = Math.min(state.hero.maxHp, state.hero.hp + Math.ceil(state.hero.maxHp * 0.3));
+        state.hero.mp = Math.min(state.hero.maxMp, state.hero.mp + Math.ceil(state.hero.maxMp * 0.3));
+        addLog(`在【${node.name}】寺院捐獻 20G 祈禱，HP/MP 恢復三成。`, 'text-emerald-300');
+        showToast('🕯️ 祈禱完成：HP/MP 恢復三成（-20G）');
+        renderHero(); return;
+      }
+      if (b.id === 'castle') {
+        const msg = state.hero.fame >= 50
+          ? `城主親自接見了名聲顯赫的${state.hero.name}，讚許你為${node.name}做的事。`
+          : `衛兵攔下你：「城主事務繁忙。等你在${node.name}闖出名聲（名聲 50）再來吧。」目前名聲 ${state.hero.fame}。`;
+        showToast('🏰 ' + msg); addLog(msg, 'text-sky-300'); return;
+      }
+      const lines = [
+        `屋裡傳來飯菜香，窗邊晾著${node.specialtyName}做的乾貨。`,
+        `門口的貓看了你一眼，繼續睡。`,
+        `「最近${node.security === '優良' ? '治安很好，晚上也能安心散步' : node.security === '動盪' ? '不太平，出門小心點' : '還算平靜'}。」屋主探頭說。`
+      ];
+      showToast('🏠 ' + lines[Math.floor(Math.random() * lines.length)]);
+    }
+
+    function npcLine(npc) {
+      const node = town.node;
+      const byRole = {
+        '商人': `「${node.specialtyName}是我們${node.name}的特產，帶去外地賣準賺！」`,
+        '衛兵': node.security === '動盪' ? '「最近城外不太平，旅人小心。」' : '「城內治安良好，請安心停留。」',
+        '吟遊詩人': '「要聽一首關於卡拉蒙大陸的歌嗎？」',
+        '農婦': `「今年${node.specialtyName}收成不錯呢。」`,
+        '學徒': '「公會的委託板每天都有新工作喔！」',
+        '老者': '「年輕人，趁腿腳還利索，多走走這片大陸吧。」',
+        '旅人': `「${node.name}的物價約是行情的 ${Math.round(node.priceIndex * 100)}%，買東西前先比價。」`
+      };
+      return byRole[npc.name] || '「你好，冒險者。」';
+    }
+
+    function nearestInteractable() {
+      if (!town) return null;
+      const p = town.player;
+      let best = null, bestD = 78;
+      for (const b of town.buildings) {
+        const d = Math.hypot(p.x - b.doorX, p.y - b.doorY);
+        if (d < bestD) { bestD = d; best = { type: 'building', obj: b }; }
+      }
+      for (const n of town.npcs) {
+        const d = Math.hypot(p.x - n.x, p.y - n.y);
+        if (d < 52 && d < bestD) { bestD = d; best = { type: 'npc', obj: n }; }
+      }
+      return best;
+    }
+
+    function townInteract() {
+      const hit = nearestInteractable();
+      if (!hit) return showToast('附近沒有可互動的建築或人，走到門口再按 E。');
+      if (hit.type === 'npc') { showToast(`💬 ${hit.obj.name}：${npcLine(hit.obj)}`); return; }
+      interactBuilding(hit.obj);
+    }
+
+    function updateTown(dt) {
+      if (!town) return;
+      const p = town.player;
+      let vx = 0, vy = 0;
+      if (townKeys['arrowleft'] || townKeys['a']) vx -= 1;
+      if (townKeys['arrowright'] || townKeys['d']) vx += 1;
+      if (townKeys['arrowup'] || townKeys['w']) vy -= 1;
+      if (townKeys['arrowdown'] || townKeys['s']) vy += 1;
+      const speed = 215;
+      p.moving = false;
+      if (vx || vy) {
+        p.tx = null; p.pending = null;
+        const len = Math.hypot(vx, vy);
+        const nx = p.x + (vx / len) * speed * dt, ny = p.y + (vy / len) * speed * dt;
+        if (!townCollides(nx, p.y)) p.x = nx;
+        if (!townCollides(p.x, ny)) p.y = ny;
+        p.moving = true;
+      } else if (p.tx !== null) {
+        const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy);
+        if (d < 6) {
+          const pending = p.pending; p.tx = null; p.pending = null;
+          if (pending) interactBuilding(pending);
+        } else {
+          const step = Math.min(d, speed * dt);
+          const nx = p.x + (dx / d) * step, ny = p.y + (dy / d) * step;
+          let moved = false;
+          if (!townCollides(nx, ny)) { p.x = nx; p.y = ny; moved = true; }
+          else if (!townCollides(nx, p.y)) { p.x = nx; moved = true; }
+          else if (!townCollides(p.x, ny)) { p.y = ny; moved = true; }
+          if (!moved) { p.tx = null; p.pending = null; }
+          p.moving = moved;
+        }
+      }
+      if (p.moving) p.walkPhase += dt * 11;
+      // 走出城門
+      if (p.y > TOWN_H - 34 && p.x > 438 && p.x < 522) { exitTown(); return; }
+      // NPC 漫步
+      for (const n of town.npcs) {
+        n.wait -= dt;
+        const dx = n.tx - n.x, dy = n.ty - n.y, d = Math.hypot(dx, dy);
+        if (d > 4) {
+          const step = Math.min(d, 42 * dt);
+          const nx = n.x + (dx / d) * step, ny = n.y + (dy / d) * step;
+          if (!townCollides(nx, ny)) { n.x = nx; n.y = ny; } else { n.tx = n.x; n.ty = n.y; }
+        } else if (n.wait <= 0) {
+          n.wait = 2 + Math.random() * 4;
+          const cand = [[180, 330], [790, 330], [330, 262], [640, 262], [480, 428], [300, 470], [660, 470], [480, 205]];
+          const c = cand[Math.floor(Math.random() * cand.length)];
+          n.tx = c[0] + (Math.random() - 0.5) * 60; n.ty = c[1] + (Math.random() - 0.5) * 30;
+        }
+      }
+    }
+
+    function drawTownBuilding(c, b) {
+      const pal = b.roof;
+      const { x, y, w, h } = b;
+      // 陰影
+      c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(x + 6, y + h - 4, w, 10);
+      if (b.kind === 'castle') {
+        c.fillStyle = '#9aa0a8'; c.fillRect(x + 18, y + 34, w - 36, h - 34);
+        c.fillStyle = '#7d838d';
+        for (let i = 0; i < 8; i++) c.fillRect(x + 18 + i * ((w - 36) / 8), y + 26, (w - 36) / 16, 10);
+        for (const tx of [x, x + w - 34]) {
+          c.fillStyle = '#a8aeb8'; c.fillRect(tx, y + 18, 34, h - 18);
+          c.fillStyle = '#8b919c'; for (let yy = y + 30; yy < y + h - 8; yy += 12) c.fillRect(tx, yy, 34, 3);
+          c.fillStyle = pal.roof;
+          for (let i = 0; i < 5; i++) c.fillRect(tx - 3 + i * 3, y + 14 - i * 4, 40 - i * 6, 5);
+          c.fillStyle = '#3a2c1c'; c.fillRect(tx + 13, y + 44, 8, 12);
+          c.fillStyle = '#ffd873'; c.fillRect(tx + 15, y + 46, 4, 6);
+        }
+        c.fillStyle = pal.roof; c.fillRect(x + w / 2 - 2, y - 16, 4, 26);
+        c.fillStyle = '#c23b3b'; c.fillRect(x + w / 2 + 2, y - 16, 22, 11);
+        c.fillStyle = '#f3d27a'; c.fillRect(x + w / 2 + 6, y - 13, 5, 5);
+      } else {
+        // 牆面 + 木樑
+        c.fillStyle = pal.wall; c.fillRect(x, y + 34, w, h - 34);
+        c.fillStyle = 'rgba(120,90,55,.35)';
+        for (let yy = y + 46; yy < y + h - 6; yy += 14) c.fillRect(x, yy, w, 3);
+        c.fillStyle = pal.trim;
+        c.fillRect(x, y + 34, 6, h - 34); c.fillRect(x + w - 6, y + 34, 6, h - 34); c.fillRect(x, y + h - 8, w, 8);
+        // 屋頂（像素階梯）
+        for (let i = 0; i < 7; i++) {
+          c.fillStyle = i % 2 ? pal.roofDark : pal.roof;
+          c.fillRect(x - 8 + i * (w * 0.055), y + 34 - i * 6, w + 16 - i * (w * 0.11), 7);
+        }
+        c.fillStyle = pal.roofDark; c.fillRect(x + w * 0.32, y - 4, w * 0.36, 7);
+        if (b.kind === 'temple') { // 尖塔
+          c.fillStyle = pal.roof;
+          for (let i = 0; i < 6; i++) c.fillRect(x + w / 2 - 16 + i * 3, y - 6 - i * 6, 32 - i * 6, 7);
+          c.fillStyle = '#f3d27a'; c.fillRect(x + w / 2 - 2, y - 50, 4, 12); c.fillRect(x + w / 2 - 6, y - 44, 12, 4);
+        } else { // 煙囪
+          c.fillStyle = '#8a7a68'; c.fillRect(x + w - 34, y - 2, 14, 24);
+          c.fillStyle = 'rgba(240,240,240,.75)'; c.fillRect(x + w - 30, y - 12, 7, 7); c.fillRect(x + w - 26, y - 20, 9, 8);
+        }
+        // 窗戶
+        for (const wx of [x + 18, x + w - 38]) {
+          c.fillStyle = pal.trim; c.fillRect(wx - 3, y + 52, 26, 30);
+          c.fillStyle = '#ffd873'; c.fillRect(wx, y + 55, 20, 24);
+          c.fillStyle = pal.trim; c.fillRect(wx + 8, y + 55, 4, 24); c.fillRect(wx, y + 65, 20, 4);
+        }
+      }
+      // 門
+      const dw = b.kind === 'castle' ? 40 : 30, dh = b.kind === 'castle' ? 52 : 44;
+      c.fillStyle = '#4a3220'; c.fillRect(b.doorX - dw / 2, y + h - dh, dw, dh);
+      c.fillStyle = '#63452c'; c.fillRect(b.doorX - dw / 2 + 4, y + h - dh + 4, dw - 8, dh - 4);
+      c.fillStyle = '#f3d27a'; c.fillRect(b.doorX + dw / 2 - 10, y + h - dh / 2, 5, 5);
+      c.fillStyle = '#8a7a68'; c.fillRect(b.doorX - dw / 2 - 6, y + h, dw + 12, 6);
+      // 招牌
+      const label = b.name;
+      c.font = 'bold 17px "Noto Serif TC", sans-serif';
+      const tw = Math.max(56, c.measureText(label).width + 22);
+      c.fillStyle = '#3a2817'; c.fillRect(b.doorX - tw / 2, y + h - dh - 30, tw, 24);
+      c.strokeStyle = '#d4a64a'; c.lineWidth = 2; c.strokeRect(b.doorX - tw / 2, y + h - dh - 30, tw, 24);
+      c.fillStyle = '#ffe3a3'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(label, b.doorX, y + h - dh - 17);
+    }
+
+    function renderTownStatic() {
+      const off = document.createElement('canvas'); off.width = TOWN_W; off.height = TOWN_H;
+      const c = off.getContext('2d'); c.imageSmoothingEnabled = false;
+      // 草地底
+      for (let gy = 0; gy < TOWN_H; gy += 12) for (let gx = 0; gx < TOWN_W; gx += 12) {
+        const n = townHash(gx * 31 + gy * 57 + town.node.id * 131);
+        c.fillStyle = n < 0.33 ? '#4a7a3c' : n < 0.66 ? '#548544' : '#416e35';
+        c.fillRect(gx, gy, 12, 12);
+      }
+      // 石板街道：橫街 + 縱街 + 廣場
+      const street = (x, y, w, h) => {
+        for (let gy = y; gy < y + h; gy += 16) for (let gx = x; gx < x + w; gx += 16) {
+          const n = townHash(gx * 17 + gy * 41);
+          c.fillStyle = n < 0.4 ? '#9a8d78' : n < 0.75 ? '#a89a82' : '#8d7f68';
+          c.fillRect(gx, gy, 15, 15);
+        }
+      };
+      street(30, 258, TOWN_W - 60, 128);
+      street(438, 30, 84, TOWN_H - 30);
+      street(250, 180, 460, 90);
+      // 花圃
+      for (const [fx0, fy0] of [[250, 520], [590, 520], [250, 215], [590, 215]]) {
+        c.fillStyle = '#5c4630'; c.fillRect(fx0, fy0, 120, 26);
+        const cols = ['#e86a8a', '#f3d27a', '#e8e2f2', '#d94d4d'];
+        for (let i = 0; i < 16; i++) {
+          c.fillStyle = cols[i % 4];
+          c.fillRect(fx0 + 6 + townHash(i * 7 + fx0) * 106, fy0 + 4 + townHash(i * 13 + fy0) * 16, 6, 6);
+        }
+      }
+      // 噴泉基座（水面動態畫）
+      c.fillStyle = '#7d838d'; c.beginPath(); c.arc(480, 322, 54, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#9aa0a8'; c.beginPath(); c.arc(480, 322, 47, 0, Math.PI * 2); c.fill();
+      // 樹木（避開建築與街道中心）
+      for (const t of town.trees) {
+        if (town.buildings.some(b => t.x > b.x - 16 && t.x < b.x + b.w + 16 && t.y > b.y - 10 && t.y < b.y + b.h + 16)) continue;
+        if (Math.abs(t.y - 322) < 74 || Math.abs(t.x - 480) < 58) continue;
+        const s = t.s;
+        c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(t.x - 14 * s, t.y + 16 * s, 30 * s, 6);
+        c.fillStyle = '#5c4030'; c.fillRect(t.x - 3 * s, t.y, 6 * s, 18 * s);
+        c.fillStyle = '#2e5c2e'; c.fillRect(t.x - 17 * s, t.y - 30 * s, 34 * s, 24 * s);
+        c.fillStyle = '#3a7038'; c.fillRect(t.x - 13 * s, t.y - 38 * s, 26 * s, 18 * s);
+        c.fillStyle = '#4a8a44'; c.fillRect(t.x - 8 * s, t.y - 34 * s, 10 * s, 8 * s);
+      }
+      // 建築（依 y 排序）
+      [...town.buildings].sort((a, b) => a.y - b.y).forEach(b => drawTownBuilding(c, b));
+      // 路燈
+      for (const [lx, ly] of [[250, 268], [700, 268], [250, 376], [700, 376], [438, 470], [514, 470]]) {
+        c.fillStyle = '#2b2118'; c.fillRect(lx - 2, ly - 34, 5, 38);
+        c.fillStyle = '#ffd873'; c.fillRect(lx - 7, ly - 46, 15, 15);
+        c.strokeStyle = '#2b2118'; c.lineWidth = 2; c.strokeRect(lx - 7, ly - 46, 15, 15);
+      }
+      // 圍牆 + 城門
+      c.fillStyle = '#8b919c';
+      c.fillRect(0, 0, TOWN_W, 26); c.fillRect(0, 0, 26, TOWN_H); c.fillRect(TOWN_W - 26, 0, 26, TOWN_H);
+      c.fillRect(0, TOWN_H - 26, 438, 26); c.fillRect(522, TOWN_H - 26, TOWN_W - 522, 26);
+      c.fillStyle = '#767c88';
+      for (let x = 4; x < TOWN_W; x += 34) c.fillRect(x, 0, 18, 10);
+      for (let y = 4; y < TOWN_H; y += 34) { c.fillRect(0, y, 10, 18); c.fillRect(TOWN_W - 10, y, 10, 18); }
+      for (const gx of [418, 518]) {
+        c.fillStyle = '#9aa0a8'; c.fillRect(gx, TOWN_H - 64, 24, 64);
+        c.fillStyle = town.pal.roof;
+        for (let i = 0; i < 4; i++) c.fillRect(gx - 4 + i * 3, TOWN_H - 68 - i * 5, 32 - i * 6, 6);
+      }
+      c.font = 'bold 16px "Noto Serif TC", sans-serif'; c.textAlign = 'center';
+      c.fillStyle = '#3a2817'; c.fillRect(480 - 44, TOWN_H - 58, 88, 24);
+      c.strokeStyle = '#d4a64a'; c.strokeRect(480 - 44, TOWN_H - 58, 88, 24);
+      c.fillStyle = '#ffe3a3'; c.textBaseline = 'middle'; c.fillText('城門出口', 480, TOWN_H - 45);
+      return off;
+    }
+
+    function drawTown() {
+      if (!town) return;
+      const rect = townCanvas.getBoundingClientRect();
+      const w = rect.width, h = rect.height;
+      if (w <= 0 || h <= 0) return;
+      if (townCanvas.width !== Math.round(w) || townCanvas.height !== Math.round(h)) { townCanvas.width = w; townCanvas.height = h; }
+      if (!town.staticCanvas) town.staticCanvas = renderTownStatic();
+      tctx.imageSmoothingEnabled = false;
+      tctx.clearRect(0, 0, w, h);
+      tctx.drawImage(town.staticCanvas, 0, 0, w, h);
+      const sx = w / TOWN_W, sy = h / TOWN_H;
+      tctx.save(); tctx.scale(sx, sy);
+      // 噴泉水面 + 閃爍
+      tctx.fillStyle = '#3d7ab8'; tctx.beginPath(); tctx.arc(480, 322, 42, 0, Math.PI * 2); tctx.fill();
+      tctx.fillStyle = '#5aa3d9'; tctx.beginPath(); tctx.arc(480, 322, 34, 0, Math.PI * 2); tctx.fill();
+      tctx.fillStyle = '#cfe9ff';
+      for (let i = 0; i < 8; i++) {
+        const a = animTime * 1.6 + i * (Math.PI / 4);
+        tctx.fillRect(480 + Math.cos(a) * 26 - 3, 322 + Math.sin(a) * 18 - 3, 6, 6);
+      }
+      tctx.fillStyle = '#9aa0a8'; tctx.fillRect(472, 292, 16, 34);
+      tctx.fillStyle = '#e8f6ff'; tctx.fillRect(476, 278 + Math.sin(animTime * 5) * 3, 8, 14);
+      // 可互動提示
+      const hit = nearestInteractable();
+      if (hit && hit.type === 'building') {
+        const b = hit.obj;
+        tctx.strokeStyle = 'rgba(255,216,115,.95)'; tctx.lineWidth = 3; tctx.setLineDash([8, 6]);
+        tctx.strokeRect(b.x - 4, b.y - 8, b.w + 8, b.h + 12); tctx.setLineDash([]);
+        tctx.font = 'bold 16px "Noto Serif TC", sans-serif'; tctx.textAlign = 'center';
+        tctx.fillStyle = 'rgba(0,0,0,.75)'; tctx.fillRect(b.doorX - 52, b.doorY + 16, 104, 24);
+        tctx.fillStyle = '#ffe3a3'; tctx.textBaseline = 'middle';
+        tctx.fillText(`按 E 進入${b.name}`, b.doorX, b.doorY + 28);
+      }
+      // NPC 與主角（依 y 排序）
+      const actors = town.npcs.map(n => ({ y: n.y, npc: n }));
+      actors.push({ y: town.player.y, npc: null });
+      actors.sort((a, b) => a.y - b.y);
+      for (const a of actors) {
+        if (a.npc) {
+          drawPixelHero(tctx, a.npc.x, a.npc.y + 16, 2.6, a.npc.app, Math.abs(Math.sin(animTime * 3 + a.npc.x)) * 2);
+          tctx.font = '12px "Noto Serif TC", sans-serif'; tctx.textAlign = 'center';
+          tctx.fillStyle = 'rgba(0,0,0,.6)'; tctx.fillRect(a.npc.x - 24, a.npc.y - 34, 48, 16);
+          tctx.fillStyle = '#f3e6cc'; tctx.textBaseline = 'middle'; tctx.fillText(a.npc.name, a.npc.x, a.npc.y - 26);
+        } else {
+          const p = town.player;
+          const bob = p.moving ? Math.abs(Math.sin(p.walkPhase)) * 5 : Math.abs(Math.sin(animTime * 2.6)) * 1.5;
+          drawPixelHero(tctx, p.x, p.y + 18, 3.1, state.hero.appearance, bob);
+          tctx.fillStyle = '#ffd873';
+          const ay = p.y - 44 + Math.sin(animTime * 4) * 3;
+          tctx.beginPath(); tctx.moveTo(p.x - 7, ay); tctx.lineTo(p.x + 7, ay); tctx.lineTo(p.x, ay + 9); tctx.closePath(); tctx.fill();
+        }
+      }
+      tctx.restore();
+    }
+
+    townCanvas.addEventListener('click', (e) => {
+      if (!town) return;
+      const rect = townCanvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width * TOWN_W;
+      const y = (e.clientY - rect.top) / rect.height * TOWN_H;
+      // 點 NPC
+      for (const n of town.npcs) {
+        if (Math.hypot(x - n.x, y - n.y) < 30) { showToast(`💬 ${n.name}：${npcLine(n)}`); return; }
+      }
+      // 點建築：走到門口自動互動
+      for (const b of town.buildings) {
+        if (x >= b.x && x <= b.x + b.w && y >= b.y - 10 && y <= b.y + b.h + 8) {
+          if (Math.hypot(town.player.x - b.doorX, town.player.y - b.doorY) < 78) interactBuilding(b);
+          else { town.player.tx = b.doorX; town.player.ty = b.doorY; town.player.pending = b; }
+          return;
+        }
+      }
+      if (!townCollides(x, y)) { town.player.tx = x; town.player.ty = y; town.player.pending = null; }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!town) return;
+      const k = e.key.toLowerCase();
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+      townKeys[k] = true;
+      if (k === 'e' || k === 'enter') townInteract();
+      if (k === 'escape') exitTown();
+    });
+    document.addEventListener('keyup', (e) => { townKeys[e.key.toLowerCase()] = false; });
+
+    document.getElementById('btn-enter-town').addEventListener('click', enterTown);
+    document.getElementById('btn-exit-town').addEventListener('click', exitTown);
+    document.getElementById('btn-town-interact').addEventListener('click', townInteract);
+
 
     // =========================================================
     // 8. 角色介面與「角色外型自訂」分頁渲染
@@ -2006,7 +2485,10 @@ const SPR_TOWN=[
       renderHero();
       renderTab();
       renderLogs();
-      if (!battle) resizeWorldCanvas();
+      const enterBtn = document.getElementById('btn-enter-town');
+      if (enterBtn) enterBtn.style.display = (!cur.isRuin && !battle && !town) ? '' : 'none';
+      if (!battle && !town) resizeWorldCanvas();
+      if (town) resizeTownCanvas();
     }
 
     function renderHero() {
@@ -2257,6 +2739,11 @@ const SPR_TOWN=[
         // 3. 世界地圖 or 戰鬥地圖
         if (battle) {
           drawBattleMap();
+        } else if (town) {
+          const dt = town.lastTs ? Math.min(0.05, (ts - town.lastTs) / 1000) : 0.016;
+          town.lastTs = ts;
+          updateTown(dt);
+          if (town) drawTown();
         } else {
           const rect = worldCanvas.getBoundingClientRect();
           if (rect.width > 0 && rect.height > 0) drawWorldMap(rect.width, rect.height);
@@ -2266,19 +2753,14 @@ const SPR_TOWN=[
     }
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active'));
-        btn.classList.add('tab-active');
-        activeTab = btn.dataset.tab;
-        renderTab();
-      });
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
     document.getElementById('btn-open-save').addEventListener('click', openSaveModal);
     document.getElementById('btn-close-save').addEventListener('click', () => document.getElementById('modal-save').classList.add('hidden'));
     document.getElementById('btn-new-world').addEventListener('click', () => { createNewGame(); showToast(`已生成新大陸（種子：${state.world.seed}）`); });
 
-    window.addEventListener('resize', () => { resizeWorldCanvas(); resizeBattleCanvas(); });
+    window.addEventListener('resize', () => { resizeWorldCanvas(); resizeBattleCanvas(); resizeTownCanvas(); });
 
     window.onload = function () {
       createNewGame();
